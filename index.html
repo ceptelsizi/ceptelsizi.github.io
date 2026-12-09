@@ -125,9 +125,9 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 #lcd.rulo #pane{scroll-snap-type:y mandatory;overscroll-behavior:contain;box-shadow:inset 0 14px 14px -10px rgba(0,0,0,.75),inset 0 -14px 14px -10px rgba(0,0,0,.75)}
 #lcd.rulo .sec{display:flex;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto}
 #lcd.rulo .secHead{display:block}
-#drum{display:none;width:58px;flex-shrink:0;margin-left:4px;border-radius:6px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 35%,transparent 65%,rgba(0,0,0,.55)),var(--panel);flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden}
+#drum{display:none;width:clamp(74px,21vw,120px);flex-shrink:0;margin-left:5px;border-radius:7px;gap:3px;padding:3px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 35%,transparent 65%,rgba(0,0,0,.55)),var(--panel);flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden}
 #lcd.rulo #drum{display:flex}
-#drum button{background:transparent;font-size:.72em;font-weight:800;letter-spacing:.5px;padding:3px 0;transition:all .2s}
+#drum button{flex:1;min-height:34px;border-radius:6px;border:1px solid color-mix(in srgb,var(--dim) 40%,transparent);font-size:.88em;font-weight:800;letter-spacing:.3px;padding:0 2px;transition:all .2s;white-space:nowrap}
 
 .prow{display:flex;align-items:center;gap:6px;font-size:1em;min-height:30px}
 .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
@@ -251,7 +251,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -687,7 +687,7 @@ function render() {
   let dr = '';
   for (let k = 0; k < TABS.length; k++) {
     const tb = TABS[k], d = Math.abs(k - ti);
-    dr += '<button data-a="tab" data-v="' + tb[0] + '" style="color:' + (d === 0 ? 'var(--onmain)' : 'var(--soft)') + ';background:' + (d === 0 ? 'var(--main)' : 'transparent') + ';opacity:' + Math.max(.35, 1 - d * 0.25) + ';transform:scaleY(' + Math.max(.6, 1 - d * 0.15) + ')">' + t('tab_' + tb[0]) + '</button>';
+    dr += '<button data-a="tab" data-v="' + tb[0] + '" style="color:' + (d === 0 ? 'var(--onmain)' : 'var(--txt)') + ';background:' + (d === 0 ? 'var(--main)' : 'rgba(255,255,255,.04)') + ';opacity:' + (d === 0 ? 1 : Math.max(.7, 1 - d * 0.1)) + ';font-size:.9em;' + (d === 0 ? 'box-shadow:0 0 0 2px var(--main),0 0 10px var(--glow)' : '') + '">' + t('tab_' + tb[0]) + '</button>';
   }
   setH($('drum'), dr);
   for (const [id] of TABS) $('sec-' + id).classList.toggle('on', id === R.tab);

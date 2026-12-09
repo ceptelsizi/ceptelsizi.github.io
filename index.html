@@ -251,7 +251,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.2.1';
+const VERSION = '1.2.2';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -562,10 +562,21 @@ function sosAlert(m, f) {
   vib(800); beep(1600, 400); setTimeout(() => beep(1600, 400), 600);
 }
 function sosSend(on) { MQ.pub(topicOf(active()), { t: 's', id: myId, n: S.name, la: R.lat, lo: R.lon, on: on ? 1 : 0 }); }
-function locate() {
+/* Konum: AÇIK (hassas GPS) · TASARRUF (ağ konumu, seyrek) · KAPALI (hiç alınmaz) */
+function stopLocate() { try { if (R.geo != null) navigator.geolocation.clearWatch(R.geo); } catch (e) {} R.geo = null; }
+function locate(force) {
   try {
-    if (!navigator.geolocation || R.geo) return;
-    R.geo = navigator.geolocation.watchPosition((p) => { R.lat = +p.coords.latitude.toFixed(5); R.lon = +p.coords.longitude.toFixed(5); }, () => {}, { enableHighAccuracy: true, maximumAge: 15000 });
+    if (!navigator.geolocation) return;
+    const mode = S.loc || 'on';
+    if (mode === 'off' && !force) { stopLocate(); R.lat = R.lon = null; return; }
+    if (mode === 'off' && force) { // SOS: konum kapalı olsa bile tek seferlik al
+      navigator.geolocation.getCurrentPosition((p) => { R.lat = +p.coords.latitude.toFixed(5); R.lon = +p.coords.longitude.toFixed(5); if (R.sos) sosSend(true); }, () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      return;
+    }
+    if (R.geo != null && R.geoMode === mode) return;
+    stopLocate(); R.geoMode = mode;
+    const eco = mode === 'eco';
+    R.geo = navigator.geolocation.watchPosition((p) => { R.lat = +p.coords.latitude.toFixed(5); R.lon = +p.coords.longitude.toFixed(5); }, () => {}, { enableHighAccuracy: !eco, maximumAge: eco ? 180000 : 15000, timeout: eco ? 60000 : 30000 });
   } catch (e) {}
 }
 
@@ -608,7 +619,7 @@ function mapDraw(f, mem) {
       list += '<span style="color:' + (p.sos ? REDL : 'var(--txt)') + '">' + esc(p.n) + ': <b style="color:var(--acc)">' + kmText(k) + '</b> ' + dirText(me[0], me[1], pos[0], pos[1]) + '</span>';
     } else list += '<span>' + esc(p.n) + '</span>';
   }
-  if (!me) list = '<span style="color:var(--acc)">' + t('locWait') + '</span>' + list;
+  if (!me) list = '<span style="color:var(--acc)">' + ((S.loc || 'on') === 'off' ? t('loc_offNote') : t('locWait')) + '</span>' + list;
   if (!mem.length) list += '<span style="color:var(--dim)">' + t('nobody') + '</span>';
   list += '<span style="margin-left:auto"><button class="mini" data-a="mapfit" style="border:1px solid var(--main);color:var(--main)">' + t('center') + '</button></span>';
   setH($('mapList'), list);
@@ -642,6 +653,7 @@ function render() {
   let ch = chip(S.slot, true) + chip('DW', S.dw) + chip('VOX', S.vox) + chip('NR', S.nr) + chip('BT', S.bt, 'var(--main)');
   if (S.passes[f]) ch += chip(t('c_pass'), true, 'var(--ok)');
   if (S.bg) ch += chip(t('c_bg'), true, 'var(--ok)');
+  ch += chip('GPS', (S.loc || 'on') !== 'off', (S.loc || 'on') === 'eco' ? 'var(--acc)' : 'var(--ok)');
   if (R.locked) ch += chip(t('c_lock'), true, REDL);
   if (!R.conn) ch += chip(t('c_conn'), true, REDL);
   setH($('chips'), ch);
@@ -765,6 +777,7 @@ function paneAyar(f) {
     row('s_vox', t('a_vox'), onOff(S.vox), S.vox) +
     row('s_nr', t('a_nr'), onOff(S.nr), S.nr) +
     row('s_bg', t('a_bg'), onOff(S.bg), S.bg) +
+    row('s_loc', t('a_loc'), (S.loc || 'on') === 'on' ? t('on') : S.loc === 'eco' ? t('v_eco') : t('off'), (S.loc || 'on') !== 'off') +
     row('s_dw', t('a_dw'), onOff(S.dw), S.dw) +
     row('s_bt', t('a_bt'), onOff(S.bt), S.bt) +
     row('s_tot', t('a_tot'), t('sec', S.tot), true) +
@@ -836,8 +849,8 @@ function act(a, v) {
   switch (a) {
     case 'lock': R.locked = !R.locked; flash(R.locked ? t('f_lockOn') : t('f_lockOff')); break;
     case 'sos':
-      if (R.sos || R.sosAt) { if (R.sos) sosSend(false); R.sos = false; R.sosAt = 0; flash(t('f_sosOff')); }
-      else { locate(); R.sosAt = Date.now() + 3000; setTab('harita'); beep(1400, 120); vib(100); }
+      if (R.sos || R.sosAt) { if (R.sos) sosSend(false); R.sos = false; R.sosAt = 0; if ((S.loc || 'on') === 'off') R.lat = R.lon = null; flash(t('f_sosOff')); }
+      else { locate(true); R.sosAt = Date.now() + 3000; setTab('harita'); beep(1400, 120); vib(100); }
       break;
     case 'sosSeen': $('sosAlert').style.display = 'none'; setTab('harita'); return;
     case 'menu': setTab(TABS[(TABS.findIndex((t) => t[0] === R.tab) + 1) % TABS.length][0]); return;
@@ -897,6 +910,7 @@ function act(a, v) {
     }
     case 's_off': flash(t('f_offSoon')); break;
     case 'admin': openAdmin(); return;
+    case 's_loc': { const o = ['on', 'eco', 'off'], nx = o[(o.indexOf(S.loc || 'on') + 1) % 3]; S.loc = nx; save(); if (nx === 'off') { stopLocate(); R.lat = R.lon = null; heartbeat(); } else locate(); mapFitted = false; flash(t('a_loc') + ': ' + (nx === 'on' ? t('on') : nx === 'eco' ? t('v_eco') : t('off'))); break; }
     case 's_upd': checkUpdate(true); return;
     case 'k_step': case 'k_txp': case 'k_wn': case 'k_save': case 'k_abr': case 'k_beep': fnKey(a.slice(2)); return;
     case 'ver': {

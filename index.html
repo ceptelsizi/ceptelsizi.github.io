@@ -972,17 +972,16 @@ MQ.sub(G_TOPIC + myId); MQ.sub(OPEN_TOPIC);
 adminRestore().then(() => render());
 setTimeout(sendStats, 6000); setInterval(sendStats, 30000);
 /* ---------- otomatik güncelleme (GitHub Releases) ---------- */
-const REPO = 'ozdemiraltuntas/cep-telsizi';
+const SITE = 'https://ceptelsizi.github.io/';
 const verNum = (v) => String(v).replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 async function checkUpdate() {
   if (!hasAndroid) return;
   try {
-    const r = await fetch('https://api.github.com/repos/' + REPO + '/releases/latest', { cache: 'no-store' }); if (!r.ok) return;
-    const j = await r.json(), v = (j.tag_name || '').replace(/^v/, '');
+    const r = await fetch(SITE + 'version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const j = await r.json(), v = String(j.version || '');
     if (!newer(v, VERSION) || LS('skipVer') === v) return;
-    const a = (j.assets || []).find((x) => /\.apk$/i.test(x.name)); if (!a) return;
-    if (confirm(t('upd_q', v))) Android.openUrl(a.browser_download_url); else LS('skipVer', v);
+    if (confirm(t('upd_q', v))) Android.openUrl(SITE + j.apk); else LS('skipVer', v);
   } catch (e) {}
 }
 setTimeout(checkUpdate, 8000);

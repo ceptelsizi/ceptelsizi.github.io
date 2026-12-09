@@ -251,7 +251,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.2.3';
+const VERSION = '1.2.4';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -784,6 +784,9 @@ function paneAyar(f) {
     row('s_pass', t('a_pass'), !passAllowed() ? t('noPerm') : S.passes[f] ? t('on') : t('none'), passAllowed() && !!S.passes[f]) +
     row('s_off', t('a_off'), t('soon'), false) +
     row('s_upd', t('a_upd'), VERSION, true) +
+    row('sh_all', t('a_shareApp'), t('v_share'), true) +
+    row('sh_web', t('a_web'), 'ceptelsizi.github.io', true) +
+    row('sh_apk', t('a_apk'), '.../indir/CepTelsizi.apk', true) +
     '<span style="font-size:.72em;color:#3fa3ff;padding-top:4px">' + t('h_long') + '</span>' +
     '<span style="font-size:.7em;color:var(--dim);padding-top:4px">' + t('statsNote') + '</span>' +
     '<button data-a="ver" style="background:transparent;text-align:left;font-size:.72em;color:var(--dim);padding:6px 0;min-height:30px">' + 'Cep Telsizi · ' + t('version') + ' ' + VERSION + ' · Özdemir ALTUNTAŞ</button>';
@@ -912,6 +915,9 @@ function act(a, v) {
     case 'admin': openAdmin(); return;
     case 's_loc': { const o = ['on', 'eco', 'off'], nx = o[(o.indexOf(S.loc || 'on') + 1) % 3]; S.loc = nx; save(); if (nx === 'off') { stopLocate(); R.lat = R.lon = null; heartbeat(); } else locate(); mapFitted = false; flash(t('a_loc') + ': ' + (nx === 'on' ? t('on') : nx === 'eco' ? t('v_eco') : t('off'))); break; }
     case 's_upd': checkUpdate(true); return;
+    case 'sh_all': shareText(t('sh_text', SITE + 'indir/CepTelsizi.apk', SITE)); return;
+    case 'sh_web': shareText(SITE); return;
+    case 'sh_apk': shareText(SITE + 'indir/CepTelsizi.apk'); return;
     case 'k_step': case 'k_txp': case 'k_wn': case 'k_save': case 'k_abr': case 'k_beep': fnKey(a.slice(2)); return;
     case 'ver': {
       R.verTaps = (Date.now() - (R.verLast || 0) < 1500 ? (R.verTaps || 0) : 0) + 1; R.verLast = Date.now();
@@ -991,6 +997,13 @@ setTimeout(sendStats, 6000); setInterval(sendStats, 30000);
 const SITE = 'https://ceptelsizi.github.io/';
 const verNum = (v) => String(v).replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+/* paylaş: Android'de paylaşım menüsü (WhatsApp vb.), web'de paylaş ya da kopyala */
+async function shareText(txt) {
+  try { if (hasAndroid && Android.share) { Android.share(txt); return; } } catch (e) {}
+  try { if (navigator.share) { await navigator.share({ title: 'Cep Telsizi', text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt); flash(t('f_copied')); return; } catch (e) {}
+  prompt('Cep Telsizi', txt);
+}
 async function checkUpdate(manual) {
   if (!hasAndroid) { if (manual) flash(t('f_upToDate')); return; }
   if (manual) flash(t('f_checking'));

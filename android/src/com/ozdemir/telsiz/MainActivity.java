@@ -245,10 +245,20 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface
+        public void share(String text) {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, "Cep Telsizi");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, "Cep Telsizi"));
+            } catch (Exception ignored) {}
+        }
+        @JavascriptInterface
         public void openUrl(String url) {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
         }
         @JavascriptInterface
-        public String version() { return "1.2.3"; }
+        public String version() { return "1.2.4"; }
     }
 }

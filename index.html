@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Cep Telsizi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cep Telsizi">
+<meta name="theme-color" content="#34373c">
+<script>
+/* Büyük ekran (tablet, bilgisayar): uygulama telefondaki oranlarıyla çizilir, ekranı dolduracak kadar bütün halinde büyütülür */
+(function () {
+  if (location.search.indexOf('frame=1') >= 0) return;
+  const k = () => { const w = innerWidth, h = innerHeight; return (w > h && w / h >= 1.25) ? Math.min(h / 390, w / 844) : Math.min(w / 390, h / 844); };
+  if (k() < 1.15) return;
+  window.__HOST = true;
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.innerHTML = '<iframe id="fr" src="index.html?frame=1" allow="microphone; geolocation; autoplay; fullscreen" style="position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#2a2c31"></iframe>';
+    const fr = document.getElementById('fr');
+    const fit = () => { const z = Math.max(1, k()); fr.style.width = (innerWidth / z) + 'px'; fr.style.height = (innerHeight / z) + 'px'; fr.style.transform = 'scale(' + z + ')'; };
+    fit(); addEventListener('resize', fit);
+    window.btKey = (c) => { try { fr.contentWindow.btKey(c); } catch (e) {} };
+  });
+})();
+</script>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Share+Tech+Mono&display=swap">
+<style>
+@font-face{font-family:'BrandX';src:url('fonts/exo2-bi.woff2') format('woff2');font-weight:900;font-style:italic;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'BrandX';src:url('fonts/exo2-bi-ext.woff2') format('woff2');font-weight:900;font-style:italic;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Teko';src:url('fonts/teko.woff2') format('woff2');font-weight:500}
+@font-face{font-family:'DSEG7';src:url('fonts/dseg7.woff2') format('woff2')}
+@font-face{font-family:'DSEG14';src:url('fonts/dseg14.woff2') format('woff2')}
+@font-face{font-family:'Doto';src:url('fonts/doto.woff2') format('woff2');font-weight:700}
+@font-face{font-family:'Oxanium';src:url('fonts/oxanium.woff2') format('woff2');font-weight:500}
+#lcd{--ff:'Teko',sans-serif;--fs:1.32;--fw:500}
+#lcd.f-dseg7{--ff:'DSEG7',monospace;--fs:.82;--fw:400}
+#lcd.f-dseg14{--ff:'DSEG14',monospace;--fs:.78;--fw:400}
+#lcd.f-doto{--ff:'Doto',monospace;--fs:1.1;--fw:700}
+#lcd.f-oxanium{--ff:'Oxanium',sans-serif;--fs:1;--fw:500}
+#lcd .fx{font-size:.46em;margin-left:.08em;letter-spacing:0;opacity:.92}
+#lcd .chF,#lcd #miniFreq{font-family:var(--ff)!important;font-weight:var(--fw)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#2a2c31;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;padding:0;border:0}
+button:active{transform:translateY(2px);filter:brightness(.85)}
+.mono{font-family:'Share Tech Mono',ui-monospace,monospace}
+#app{width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.body{position:relative;flex:1;min-height:0;padding:max(clamp(12px,3.2vw,32px),env(safe-area-inset-top)) clamp(14px,4.4vw,38px) max(clamp(16px,4.8vw,40px),env(safe-area-inset-bottom));background:repeating-linear-gradient(45deg,rgba(255,255,255,.015) 0 2px,rgba(0,0,0,.03) 2px 4px),linear-gradient(180deg,#34373c 0%,#2a2c31 35%,#222428 70%,#1a1b1e 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 0 22px 6px rgba(0,0,0,.55),inset 0 0 70px 10px rgba(0,0,0,.28),inset 0 3px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;gap:clamp(8px,1.3vh,18px)}
+.rib{position:absolute;left:0;top:26%;width:6px;height:15%;border-radius:0 4px 4px 0;opacity:.7;background:repeating-linear-gradient(0deg,#0e0f11 0 3px,#26282d 3px 6px)}
+.screw{position:absolute;top:14px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8a8f97,#2a2c30 70%);box-shadow:0 0 0 1px #0a0a0b}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 12px;flex-shrink:0;gap:8px}
+.brand{margin:0;font-family:'BrandX',Inter,sans-serif;font-style:italic;font-weight:900;font-size:clamp(19px,5.6vw,34px);letter-spacing:.5px;line-height:1;white-space:nowrap;transform:skewX(-6deg);
+ background:linear-gradient(180deg,#ffffff 0%,#e9ebef 38%,#9aa0a9 52%,#d7dade 70%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 rgba(255,255,255,.15))}
+.brand span{background:linear-gradient(180deg,#ffc27a 0%,#ff8a2a 45%,#d9600a 55%,#ff9a3e 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ---------- yatay ekran: LCD solda, tuşlar sağda ---------- */
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+ .body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:clamp(14px,2.6vw,36px);row-gap:clamp(6px,1.6vh,14px);padding:max(10px,env(safe-area-inset-top)) max(clamp(16px,3vw,40px),env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(clamp(16px,3vw,40px),env(safe-area-inset-left))}
+ .top{grid-column:1;grid-row:1;padding:0 6px}
+ .bezel{grid-column:1;grid-row:2/4;min-height:0}
+ #ptt{grid-column:2;grid-row:1;height:clamp(44px,11vh,80px)}
+ .nav{grid-column:2;grid-row:2}
+ .pad{grid-column:2;grid-row:3;min-height:0;padding:6px;gap:clamp(4px,1.1vh,10px)}
+ .dpad{width:clamp(84px,min(17vw,26vh),190px)}
+ .side button{height:clamp(34px,9.5vh,62px)}
+ .key{min-height:0}
+ .key b{font-size:clamp(16px,min(3vw,5.2vh),30px)}
+ .key small{font-size:clamp(10px,min(1.6vw,3vh),15px);left:calc(30% + clamp(16px,min(3vw,5.2vh),30px) * .52)}
+ .rib{display:none}
+ .brand{font-size:clamp(18px,3vw,32px)}
+ #lcd{font-size:clamp(11px,min(1.9vw,3.1vh),20px)}
+ .chF{font-size:calc(clamp(22px,min(4.4vw,7vh),64px) * var(--fs,1))}
+}
+.rubber{border:1px solid #0b0c0e;background:radial-gradient(ellipse at 50% 25%,#50545c 0%,#2c2f35 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 3px rgba(0,0,0,.5),0 3px 0 #0a0b0d,0 4px 6px rgba(0,0,0,.6)}
+#lockBtn{width:40px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+#sosBtn{height:32px;padding:0 10px;border:1px solid #4a0000;border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #3a0000;color:#fff;font-size:12px;font-weight:800;letter-spacing:1.5px}
+#led{width:10px;height:10px;border-radius:50%}
+
+/* ---------- LCD ve renk temaları ---------- */
+.bezel{flex:3.2 1 0;min-height:300px;display:flex;flex-direction:column;border-radius:14px;padding:6px;background:linear-gradient(180deg,#4a4e55,#1d1f23);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 4px rgba(0,0,0,.6)}
+#lcd{--bg1:#0c2340;--bg2:#07162a;--main:#4fd1ff;--acc:#ffb020;--txt:#dbe8ff;--dim:#7fa6d8;--ok:#9fe870;--soft:#a9c4ea;--onmain:#06223d;--glow:rgba(79,209,255,.55);--mapf:none;--panel:rgba(0,0,0,.25);
+ position:relative;flex:1;min-height:0;border-radius:9px;padding:clamp(8px,1.1vh,18px) clamp(10px,3vw,24px);background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);box-shadow:inset 0 0 0 2px #000,inset 0 4px 10px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:clamp(4px,.6vh,10px);color:var(--txt);overflow:hidden;font-size:clamp(12.5px,min(3.4vw,1.75vh),23px)}
+#lcd.t-amber{--bg1:#2b1700;--bg2:#160b00;--main:#ffb347;--acc:#ffd27a;--txt:#ffe6c2;--dim:#c0905a;--ok:#ffd27a;--soft:#e8b980;--onmain:#2b1700;--glow:rgba(255,179,71,.55);--mapf:sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(.95)}
+#lcd.t-yesil{--bg1:#062312;--bg2:#03140a;--main:#4dff88;--acc:#c6ff5c;--txt:#c9ffd9;--dim:#62b07c;--ok:#4dff88;--soft:#97dcaa;--onmain:#03140a;--glow:rgba(77,255,136,.5);--mapf:sepia(1) saturate(2.5) hue-rotate(70deg) brightness(.9)}
+#lcd.t-kirmizi{--bg1:#0c0101;--bg2:#050000;--main:#ff2a1a;--acc:#ff2a1a;--txt:#ff4a3a;--dim:#9a1a10;--ok:#ff2a1a;--soft:#d8281a;--onmain:#140000;--glow:rgba(255,42,26,.8);--mapf:grayscale(1) invert(1) sepia(1) hue-rotate(-50deg) saturate(5) brightness(.7);--panel:rgba(255,42,26,.05)}
+#lcd.t-turuncu{--bg1:#0d0600;--bg2:#060300;--main:#ff8c1a;--acc:#ff8c1a;--txt:#ff9a2e;--dim:#9a520c;--ok:#ff8c1a;--soft:#d9761a;--onmain:#140800;--glow:rgba(255,140,26,.75);--mapf:grayscale(1) invert(1) sepia(1) hue-rotate(-20deg) saturate(5) brightness(.75);--panel:rgba(255,140,26,.05)}
+#lcd.t-retro{--bg1:#031003;--bg2:#010701;--main:#39ff3c;--acc:#39ff3c;--txt:#39ff3c;--dim:#1f9a22;--ok:#39ff3c;--soft:#2bd12e;--onmain:#021002;--glow:rgba(57,255,60,.75);--mapf:grayscale(1) invert(1) sepia(1) hue-rotate(70deg) saturate(4) brightness(.75);--panel:rgba(57,255,60,.05)}
+#lcd.t-klasik{--bg1:#c2cca6;--bg2:#a3b08a;--main:#1b2412;--acc:#4a2c00;--txt:#1b2412;--dim:#475436;--ok:#1b2412;--soft:#2e3a22;--onmain:#c2cca6;--glow:transparent;--mapf:grayscale(1) invert(1) sepia(.6) brightness(1.05) contrast(.9);--panel:rgba(0,0,0,.08)}
+#lcd.t-retro::after,#lcd.t-kirmizi::after,#lcd.t-turuncu::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+#lcd.t-retro,#lcd.t-kirmizi,#lcd.t-turuncu{text-shadow:0 0 2px var(--glow)}
+#lcd.t-retro .chF,#lcd.t-kirmizi .chF,#lcd.t-turuncu .chF{text-shadow:0 0 10px var(--glow)!important}
+#lcd.t-retro .glare,#lcd.t-kirmizi .glare,#lcd.t-turuncu .glare{opacity:.35}
+.glare{position:absolute;left:0;top:0;right:0;height:40%;background:linear-gradient(170deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 60%,transparent 61%);pointer-events:none;z-index:2}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.chip{padding:0 4px;border-radius:3px}
+#dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.ch{position:relative;border-radius:7px;padding:5px 7px 6px;text-align:left;background:rgba(0,0,0,.18);border:1px solid color-mix(in srgb,var(--dim) 35%,transparent);display:flex;flex-direction:column;gap:3px;color:var(--txt);min-width:0}
+.ch.on{border-color:var(--main);background:color-mix(in srgb,var(--main) 12%,transparent);box-shadow:inset 0 0 12px color-mix(in srgb,var(--main) 18%,transparent)}
+.chTop{display:flex;justify-content:space-between;align-items:center;font-size:.82em;font-weight:800}
+.chF{font-size:calc(clamp(24px,min(7.6vw,3.7vh),70px) * var(--fs,1));line-height:1;white-space:nowrap}
+.chR{font-size:.9em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#subRow{display:flex;align-items:center;gap:8px;border-top:1px dashed color-mix(in srgb,var(--dim) 45%,transparent);padding-top:4px}
+#subFreq{font-size:1.45em;line-height:1}
+#talk{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:6px;padding:4px 8px}
+#talkName{font-size:1.15em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meter{display:flex;align-items:flex-end;gap:2px;height:1.3em;flex-shrink:0}
+#meter div{width:4px;border-radius:1px}
+#mini{display:none;font-weight:800}
+#lcd.mapmode #dual,#lcd.mapmode #labelRow{display:none!important}
+#lcd.mapmode #mini{display:flex}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#tabs button{min-height:34px;border:1px solid color-mix(in srgb,var(--dim) 55%,transparent);border-radius:5px;font-size:.8em;font-weight:800;letter-spacing:.3px}
+
+/* ---------- içerik paneli: sekme veya rulo ---------- */
+#paneWrap{position:relative;flex:1;min-height:0;display:flex}
+#pane{flex:1;min-height:0;overflow-y:auto;border-radius:6px;background:var(--panel)}
+.sec{display:none;flex-direction:column;gap:5px;padding:6px 8px;min-height:100%}
+.sec.on{display:flex}
+.secHead{display:none;font-size:.85em;font-weight:800;letter-spacing:2px;color:var(--acc)}
+#lcd.rulo #tabs{display:none}
+#lcd.rulo #pane{scroll-snap-type:y mandatory;overscroll-behavior:contain;box-shadow:inset 0 14px 14px -10px rgba(0,0,0,.75),inset 0 -14px 14px -10px rgba(0,0,0,.75)}
+#lcd.rulo .sec{display:flex;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto}
+#lcd.rulo .secHead{display:block}
+#drum{display:none;width:58px;flex-shrink:0;margin-left:4px;border-radius:6px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 35%,transparent 65%,rgba(0,0,0,.55)),var(--panel);flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden}
+#lcd.rulo #drum{display:flex}
+#drum button{background:transparent;font-size:.72em;font-weight:800;letter-spacing:.5px;padding:3px 0;transition:all .2s}
+
+.prow{display:flex;align-items:center;gap:6px;font-size:1em;min-height:30px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.pname{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{min-height:30px;padding:0 7px;border-radius:5px;background:transparent;font-size:.8em;font-weight:800}
+.hrow{display:flex;align-items:center;gap:8px;font-size:1em;min-height:32px}
+.play{width:30px;height:26px;flex-shrink:0;border:1px solid color-mix(in srgb,var(--main) 50%,transparent);border-radius:5px;background:transparent;display:flex;align-items:center;justify-content:center}
+.fav{min-height:34px;font-size:1em!important;border-radius:5px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:.9em}
+.set{min-height:35px;border-bottom:1px solid color-mix(in srgb,var(--dim) 25%,transparent);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;font-size:.88em;text-align:left;flex-shrink:0}
+.set b{font-weight:700;color:var(--txt);font-size:1.05em}
+.set span{padding:3px 7px;border-radius:4px;font-size:.92em;font-weight:800;white-space:nowrap}
+#mapBox{flex:1;min-height:150px;border-radius:5px;overflow:hidden;background:#061226}
+#mapBox .leaflet-tile-pane{filter:var(--mapf)}
+.leaflet-container{font-family:Inter,system-ui,sans-serif;background:#061226}
+.leaflet-control-attribution{font-size:8px!important;background:rgba(0,0,0,.45)!important;color:#aaa!important}
+.leaflet-control-attribution a{color:#ccc!important}
+.mk{display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-6px);white-space:nowrap}
+.mk i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.35);display:block}
+.mk span{margin-top:2px;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:800}
+.dist{padding:1px 5px;border-radius:4px;background:var(--acc);color:#111;font-size:11px;font-weight:800;white-space:nowrap;transform:translate(-50%,-50%)}
+#mapList{display:flex;gap:4px;flex-wrap:wrap}
+#mapList span{padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.35);font-size:.78em;font-weight:700}
+#status{border-radius:5px;padding:5px 8px;font-size:.95em;font-weight:800;letter-spacing:1px;text-align:center}
+
+/* ---------- bas-konuş ---------- */
+#ptt{height:clamp(52px,7.2vh,96px);flex-shrink:0;border:1px solid #5a2400;border-radius:22px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 6px rgba(0,0,0,.25),0 4px 0 #5e2700,0 8px 16px rgba(0,0,0,.55);color:#1a0b00;font-size:clamp(15px,4.4vw,30px);font-weight:800;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none}
+.nav{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,3vw,28px);padding:0 2px}
+.side{display:flex;flex-direction:column;gap:clamp(8px,1.1vh,16px);flex:1}
+.side button{height:clamp(42px,5.4vh,72px);display:flex;align-items:center;justify-content:center;color:#ffa04a;font-size:clamp(14px,3.6vw,20px);font-weight:800;letter-spacing:1px}
+.L{border-radius:22px 10px 10px 22px}.R{border-radius:10px 22px 22px 10px}
+.dpad{position:relative;width:clamp(92px,min(30vw,13.5vh),230px);aspect-ratio:1;flex-shrink:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4b4f57 0%,#2a2d33 62%,#1c1e22 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.6),0 0 0 3px #111214,0 0 0 4px #3a3d43,0 6px 12px rgba(0,0,0,.6)}
+.dpad button{position:absolute;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.ok{left:30%!important;top:30%!important;width:40%;height:40%;border:1px solid #0b0c0e!important;border-radius:50%!important;background:radial-gradient(circle at 45% 30%,#6a6f78 0%,#3a3d44 55%,#26282d 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #0a0b0d,0 0 0 4px rgba(0,0,0,.35);color:#eceef2;font-size:clamp(12px,3.2vw,22px);font-weight:800}
+
+/* ---------- tuş takımı: rakamlar tam alt alta ---------- */
+.pad{flex:1 1 0;min-height:148px;border-radius:16px;padding:8px;background:#141518;box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(6px,.9vh,12px)}
+.key{--df:clamp(18px,min(5.6vw,2.9vh),34px);position:relative;min-height:34px;border:1px solid #0b0c0e;border-radius:12px;background:radial-gradient(ellipse at 50% 20%,#4e525a 0%,#2d3036 70%,#25282d 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 3px rgba(0,0,0,.45),0 3px 0 #08090a,0 4px 5px rgba(0,0,0,.6)}
+.key b{position:absolute;left:30%;top:50%;transform:translate(-50%,-52%);font-size:var(--df);font-weight:700;color:#eceef2;text-shadow:0 -1px 0 #000;line-height:1}
+.key.o b{color:#ffa04a}
+.key small{position:absolute;left:calc(34% + var(--df) * .52);top:50%;transform:translateY(-50%);font-size:clamp(11px,2.9vw,17px);font-weight:800;letter-spacing:.3px;color:#62bbff;text-shadow:0 1px 0 #000,0 0 6px rgba(98,187,255,.35);white-space:nowrap;display:flex;align-items:center}
+#sosAlert{position:fixed;left:12px;right:12px;top:12px;z-index:999;display:none;border-radius:14px;padding:14px;background:#c4140a;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.6);font-weight:800;text-align:center}
+#sosAlert button{margin-top:10px;min-height:44px;width:100%;border-radius:10px;background:#fff;color:#c4140a;font-weight:800;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="body">
+  <div class="rib"></div><div class="screw" style="left:12px"></div><div class="screw" style="right:12px"></div>
+  <div class="top">
+   <h1 class="brand" id="brand">CEP <span>TELSİZİ</span></h1>
+   <div style="display:flex;align-items:center;gap:8px">
+    <button id="lockBtn" class="rubber" data-a="lock" aria-label="Tuş kilidi"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke-width="2" stroke-linecap="round"><rect x="2" y="8" width="12" height="9" rx="2"/><path/></svg></button>
+    <button id="sosBtn" data-a="sos">SOS</button>
+    <div id="led"></div>
+   </div>
+  </div>
+
+  <div class="bezel"><div id="lcd">
+   <div class="glare"></div>
+   <div class="row" style="font-size:.8em;font-weight:800">
+    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0">
+     <svg width="16" height="12" viewBox="0 0 16 12" style="color:var(--main)"><rect x="0" y="8" width="3" height="4" fill="currentColor"/><rect x="4.3" y="5" width="3" height="7" fill="currentColor"/><rect x="8.6" y="2.5" width="3" height="9.5" fill="currentColor"/><rect id="sig4" x="13" y="0" width="3" height="12" fill="currentColor"/></svg>
+     <span id="chips" style="display:flex;gap:4px;flex-wrap:wrap"></span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;color:var(--dim)"><span id="clock"></span>
+     <svg width="22" height="11" viewBox="0 0 22 11" style="color:var(--ok)"><rect x=".5" y=".5" width="18" height="10" rx="2" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="11" height="6" fill="currentColor"/><rect x="19" y="3.5" width="2.5" height="4" fill="currentColor"/></svg></div>
+   </div>
+   <div class="row" id="labelRow"><span id="label" style="font-size:.85em;font-weight:800;letter-spacing:1.2px"></span><span style="font-size:.8em;font-weight:700;white-space:nowrap"><span id="roomNo" style="color:var(--dim)"></span> <span id="users" style="color:var(--ok)"></span></span></div>
+   <div id="dual">
+    <button class="ch" data-a="slot" data-v="A"><div class="chTop"><span><span class="chip chS">A</span> <span class="chB"></span></span><span class="chState"></span></div><div class="chF mono"></div><div class="chR"></div></button>
+    <button class="ch" data-a="slot" data-v="B"><div class="chTop"><span><span class="chip chS">B</span> <span class="chB"></span></span><span class="chState"></span></div><div class="chF mono"></div><div class="chR"></div></button>
+   </div>
+   <div id="mini" class="row"><span><span id="miniSlot" class="chip"></span> <span id="miniFreq" class="mono" style="font-size:1.35em;color:var(--main)"></span> <span style="color:var(--main)">MHz</span></span><span id="miniRoom" style="color:var(--dim);font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>
+   <div id="talk"><div style="display:flex;align-items:center;gap:6px;min-width:0"><svg id="talkMic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="talkName"></span></div><div id="meter"></div></div>
+   <div id="tabs"></div>
+   <div id="paneWrap">
+    <div id="pane">
+     <div class="sec" id="sec-oda"><div class="secHead" data-i="h_oda"></div><div id="c-oda" style="display:flex;flex-direction:column;gap:5px"></div></div>
+     <div class="sec" id="sec-gecmis"><div class="secHead" data-i="h_gecmis"></div><div id="c-gecmis" style="display:flex;flex-direction:column;gap:5px"></div></div>
+     <div class="sec" id="sec-kayit"><div class="secHead" data-i="h_kayit"></div><div id="c-kayit" style="display:flex;flex-direction:column;gap:5px"></div></div>
+     <div class="sec" id="sec-harita"><div class="secHead" data-i="h_harita"></div><div id="mapBox"></div><div id="mapList"></div></div>
+     <div class="sec" id="sec-ayar"><div class="secHead" data-i="h_ayar"></div><div id="c-ayar" style="display:flex;flex-direction:column"></div></div>
+    </div>
+    <div id="drum"></div>
+   </div>
+   <div id="status"></div>
+  </div></div>
+
+  <button id="ptt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a0b00" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="pttLabel"></span></button>
+
+  <div class="nav">
+   <div class="side"><button class="rubber L" data-a="menu" data-i="menu"></button><button class="rubber L" data-a="ok2" aria-label="OK"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5fd35a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+   <div class="dpad">
+    <button data-a="up" style="left:31%;top:3%;width:38%;height:28%" aria-label="Kanal yukarı"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M9 1L17 11H1z" fill="#d7dae0"/></svg></button>
+    <button data-a="down" style="left:31%;bottom:3%;width:38%;height:28%" aria-label="Kanal aşağı"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M9 11L17 1H1z" fill="#d7dae0"/></svg></button>
+    <button data-a="swap" style="left:3%;top:31%;width:28%;height:38%" aria-label="A/B"><svg width="12" height="18" viewBox="0 0 12 18"><path d="M1 9L11 1V17z" fill="#d7dae0"/></svg></button>
+    <button data-a="swap" style="right:3%;top:31%;width:28%;height:38%" aria-label="A/B"><svg width="12" height="18" viewBox="0 0 12 18"><path d="M11 9L1 1V17z" fill="#d7dae0"/></svg></button>
+    <button class="ok" data-a="ok">OK</button>
+   </div>
+   <div class="side"><button class="rubber R" data-a="exit" data-i="exit"></button><button class="rubber R" data-a="del" aria-label="Sil"><svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="#ff5a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h13a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8l-6-8z"/><path d="M11 7l6 6M17 7l-6 6"/></svg></button></div>
+  </div>
+
+  <div class="pad">
+   <button class="key" data-d="1" data-f="step"><b>1</b><small>STEP</small></button><button class="key" data-d="2" data-f="txp"><b>2</b><small>TXP</small></button><button class="key" data-d="3" data-f="save"><b>3</b><small>SAVE</small></button>
+   <button class="key" data-d="4" data-f="vox"><b>4</b><small>VOX</small></button><button class="key" data-d="5" data-f="wn"><b>5</b><small>W/N</small></button><button class="key" data-d="6" data-f="abr"><b>6</b><small>ABR</small></button>
+   <button class="key" data-d="7" data-f="tdr"><b>7</b><small>TDR</small></button><button class="key" data-d="8" data-f="beep"><b>8</b><small>BEEP</small></button><button class="key" data-d="9" data-f="tot"><b>9</b><small>TOT</small></button>
+   <button class="key o" data-a="scan"><b>✱</b><small>SCAN</small></button><button class="key" data-d="0" data-f="sql"><b>0</b><small>SQL</small></button><button class="key o" data-a="fav" data-f="lock"><b>#</b><small><svg width="20" height="10" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="15" cy="5" r="3.2"/><path d="M11.8 5H2M5 5v3M8 5v2"/></svg></small></button>
+  </div>
+ </div>
+</div>
+<div id="sosAlert"><div id="sosText"></div><button data-a="sosSeen" data-i="seenMap"></button></div>
+
+<script src="leaflet.js"></script>
+<script src="i18n.js"></script>
+<script src="admin.js"></script>
+<script>
+'use strict';
+if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde çalışır
+/* =========================================================
+   TELSİZ 1.0.2
+   Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
+   üzerinden o frekansın konusuna (topic) gönderilir.
+   ========================================================= */
+const VERSION = '1.1.8';
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
+const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
+const PRESETS = Object.keys(ROOMS).map(N);
+const FONTS = [['teko', 'TEKO'], ['dseg7', '7 SEGMENT'], ['doto', 'DOTO'], ['dseg14', '14 SEGMENT'], ['oxanium', 'OXANIUM']];
+const THEMES = [['mavi'], ['amber'], ['turuncu'], ['yesil'], ['retro'], ['kirmizi'], ['klasik']];
+const $ = (id) => document.getElementById(id);
+const setH = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('tz_' + k)); localStorage.setItem('tz_' + k, JSON.stringify(v)); } catch (e) { return null; } };
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hasAndroid = typeof window.Android !== 'undefined';
+const RED = '#ff3b30', REDL = '#ff6b5e';
+
+/* ---------- kalıcı ayarlar ---------- */
+let myId = LS('id'); if (!myId) { myId = Math.random().toString(36).slice(2, 10); LS('id', myId); }
+const S = Object.assign({
+  name: '', slot: 'A', freqA: '44600600', freqB: '14550000', favs: ['44600600', '43350000', '14550000'],
+  roger: true, vox: false, nr: true, bg: false, dw: false, bt: false, tot: 60, passes: {}, theme: 'mavi', menu: 'sekme', lang: 'auto', font: 'teko', step: 12.5, txp: 'hi', save: false, wn: 'w', abr: false, keyBeep: true
+}, LS('s') || {});
+function save() { LS('s', S); }
+/* ---------- dil: sistem dili, yoksa İngilizce ---------- */
+const LANG_CODES = LANGS.map((l) => l[0]);
+function curLang() { if (S.lang && S.lang !== 'auto' && I18N[S.lang]) return S.lang; const n = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').slice(0, 2).toLowerCase(); return LANG_CODES.includes(n) ? n : 'en'; }
+function t(k, ...a) { const d = I18N[curLang()] || I18N.en; let s = d[k] != null ? d[k] : (I18N.en[k] != null ? I18N.en[k] : k); a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; }
+function applyLang() { document.documentElement.lang = curLang(); document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); }); }
+
+/* ---------- anlık durum ---------- */
+const R = {
+  entry: '', tab: 'oda', locked: false, scan: false, scanStopUntil: 0,
+  tx: false, txStart: 0, txBy: '', privateTo: null, privateName: '', pttHeld: false,
+  sosAt: 0, sos: false, flash: '', flashUntil: 0,
+  level: 0, members: {}, joined: {}, incoming: {}, history: [], replaying: null,
+  adminMuted: {}, banned: {}, lat: null, lon: null, alerts: {}, conn: false, kickedFrom: null
+};
+const fmt = (f) => { f = N(f); return f.slice(0, 3) + '.' + f.slice(3, 6) + (f.slice(6) === '00' ? '' : f.slice(6)); };
+const short6 = (f) => { f = N(f); return f.endsWith('00') ? f.slice(0, 6) : f; };
+const roomOf = (f) => ROOMS[short6(f)] ? t(ROOMS[short6(f)]) : t('room', fmt(f));
+const bigHTML = (f, pad) => { const x = (f + pad.repeat(8)).slice(0, 8); return x.slice(0, 3) + '.' + x.slice(3, 6) + '<small class="fx">' + x.slice(6, 8) + '</small>'; };
+const active = () => S.slot === 'A' ? S.freqA : S.freqB;
+const other = () => S.slot === 'A' ? S.freqB : S.freqA;
+const now = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const mmss = (x) => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
+const mix = (c, p) => 'color-mix(in srgb,' + c + ' ' + p + '%,transparent)';
+function flash(msg) { R.flash = msg; R.flashUntil = Date.now() + 2600; render(); }
+function vib(ms) { try { if (hasAndroid) Android.vibrate(ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+function tap(kind) { try { if (hasAndroid) Android.tap(kind); else if (navigator.vibrate) navigator.vibrate(kind === 2 ? 45 : 18); } catch (e) {} }
+document.addEventListener('pointerdown', (e) => { const b = e.target.closest('button'); if (b && b.id !== 'ptt') tap(1); }, true);
+
+/* ---------- oda kimliği (frekans + şifre) ---------- */
+function cyrb(str, seed) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+}
+function topicOf(f) { f = N(f); const p = passAllowed() ? (S.passes[f] || '') : ''; const k = short6(f); return 'ozdtelsiz/v1/' + cyrb('frekans:' + k + '|' + p, 7) + cyrb(p + '|' + k, 13); }
+
+/* =========================================================
+   Küçük MQTT 3.1.1 istemcisi (WebSocket üzerinden)
+   ========================================================= */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const MQ = {
+  ws: null, bi: 0, buf: new Uint8Array(0), subs: new Set(), pid: 1, ping: null,
+  connect() {
+    const url = BROKERS[this.bi % BROKERS.length];
+    try { this.ws = new WebSocket(url, 'mqtt'); } catch (e) { return this.retry(); }
+    this.ws.binaryType = 'arraybuffer';
+    this.ws.onopen = () => {
+      const cid = enc.encode('tz_' + myId + '_' + Math.random().toString(36).slice(2, 6));
+      this.send(0x10, Uint8Array.from([0, 4, 77, 81, 84, 84, 4, 2, 0, 30, cid.length >> 8, cid.length & 255, ...cid]));
+    };
+    this.ws.onmessage = (ev) => this.feed(new Uint8Array(ev.data));
+    this.ws.onclose = () => { R.conn = false; clearInterval(this.ping); render(); this.retry(); };
+    this.ws.onerror = () => { try { this.ws.close(); } catch (e) {} };
+  },
+  retry() { clearTimeout(this.rt); this.rt = setTimeout(() => { if (!this.ok) { this.fails = (this.fails || 0) + 1; if (this.fails % 3 === 0) this.bi++; } this.connect(); }, 2500); },
+  len(n) { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; },
+  send(type, body) {
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    const h = [type, ...this.len(body.length)], out = new Uint8Array(h.length + body.length);
+    out.set(h, 0); out.set(body, h.length); this.ws.send(out); return true;
+  },
+  str(s) { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; },
+  sub(t) { this.subs.add(t); const id = (this.pid++ & 65535) || 1; this.send(0x82, Uint8Array.from([id >> 8, id & 255, ...this.str(t), 0])); },
+  unsub(t) { this.subs.delete(t); const id = (this.pid++ & 65535) || 1; this.send(0xA2, Uint8Array.from([id >> 8, id & 255, ...this.str(t)])); },
+  pub(t, obj, retain) {
+    const p = enc.encode(JSON.stringify(obj)), th = this.str(t), body = new Uint8Array(th.length + p.length);
+    body.set(th, 0); body.set(p, th.length); return this.send(retain ? 0x31 : 0x30, body);
+  },
+  feed(chunk) {
+    const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length);
+    let i = 0;
+    while (i + 2 <= b.length) {
+      let mul = 1, rl = 0, j = i + 1, byte;
+      do { if (j >= b.length) { this.buf = b.slice(i); return; } byte = b[j++]; rl += (byte & 127) * mul; mul *= 128; } while (byte & 128);
+      if (j + rl > b.length) break;
+      this.packet(b[i], b.subarray(j, j + rl)); i = j + rl;
+    }
+    this.buf = b.slice(i);
+  },
+  packet(h, d) {
+    const type = h >> 4;
+    if (type === 2) {
+      R.conn = d[1] === 0; if (!R.conn) return; this.ok = true;
+      [...this.subs].forEach((t) => this.sub(t));
+      clearInterval(this.ping); this.ping = setInterval(() => this.send(0xC0, new Uint8Array(0)), 20000);
+      heartbeat(); render();
+    } else if (type === 3) {
+      const tl = (d[0] << 8) | d[1], topic = dec.decode(d.subarray(2, 2 + tl));
+      let o = 2 + tl; if ((h >> 1) & 3) o += 2;
+      try {
+        const obj = JSON.parse(dec.decode(d.subarray(o)));
+        if (topic === ST_TOPIC) admOnStats(obj); else if (topic === OPEN_TOPIC) onOpenList(obj); else if (topic.startsWith(G_TOPIC)) onGrant(obj); else onMsg(topic, obj);
+      } catch (e) {}
+    }
+  }
+};
+
+/* =========================================================
+   Ses: mikrofon -> 8 kHz µ-law -> MQTT ; gelen -> hoparlör
+   ========================================================= */
+let AC = null, mic = null, proc = null, master = null;
+function ac() {
+  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.connect(AC.destination); }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function ulawEnc(x) { let s = Math.max(-32635, Math.min(32635, Math.round(x * 32767))); const sign = s < 0 ? 0x80 : 0; if (s < 0) s = -s; s += 132; let e = 7; for (let m = 0x4000; (s & m) === 0 && e > 0; m >>= 1) e--; const mant = (s >> (e + 3)) & 15; return ~(sign | (e << 4) | mant) & 255; }
+const ULAW = new Float32Array(256);
+for (let i = 0; i < 256; i++) { const u = ~i & 255, sign = u & 0x80, e = (u >> 4) & 7, m = u & 15; let s = ((m << 3) + 132) << e; s -= 132; ULAW[i] = (sign ? -s : s) / 32768; }
+const b64e = (u8) => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
+const b64d = (s) => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
+
+let SR = 8000, acc = 0, cnt = 0, phase = 0, out = [], hpX = 0, hpY = 0, seq = 0, txChunks = [], voxLast = 0;
+async function ensureMic() {
+  if (mic) return true;
+  try {
+    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) { flash(t('micPerm')); return false; }
+  const c = ac(), src = c.createMediaStreamSource(mic);
+  proc = c.createScriptProcessor(2048, 1, 1);
+  src.connect(proc); proc.connect(c.destination);
+  proc.onaudioprocess = (ev) => {
+    const inp = ev.inputBuffer.getChannelData(0), sr = c.sampleRate;
+    let sum = 0; for (let i = 0; i < inp.length; i += 4) sum += inp[i] * inp[i];
+    const rms = Math.sqrt(sum / (inp.length / 4));
+    if (S.vox && !R.tx && rms > 0.045 && !R.sos) { startTx('vox'); }
+    if (S.vox && R.tx && R.txBy === 'vox') { if (rms > 0.03) voxLast = Date.now(); else if (Date.now() - voxLast > 1100) stopTx(); }
+    if (!R.tx) return;
+    R.level = Math.min(12, Math.round(rms * 70));
+    for (let i = 0; i < inp.length; i++) {
+      let x = inp[i];
+      if (S.nr) { const y = x - hpX + 0.96 * hpY; hpX = x; hpY = y; x = y; }
+      acc += x; cnt++; phase += SR;
+      if (phase >= sr) { phase -= sr; out.push(acc / cnt); acc = 0; cnt = 0; }
+    }
+    if (out.length >= SR / 4) flushTx();
+  };
+  return true;
+}
+function flushTx() {
+  if (!out.length) return;
+  let peak = 0; for (const v of out) peak = Math.max(peak, Math.abs(v));
+  const gain = (S.nr && peak < 0.02 ? 0.25 : 1) * (S.txp === 'lo' ? 0.55 : 1);
+  const u = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) u[i] = ulawEnc(out[i] * gain);
+  out = [];
+  const d = b64e(u);
+  txChunks.push([d, SR]);
+  const msg = { t: 'a', id: myId, n: S.name, s: seq++, d, r: SR };
+  if (R.privateTo) MQ.pub(topicOf(active()) + '/p/' + R.privateTo, Object.assign(msg, { pv: 1 }));
+  else MQ.pub(topicOf(active()), msg);
+}
+async function startTx(by) {
+  if (R.tx) return;
+  const f = active();
+  if (R.kickedFrom === f || R.entry) { flash(t('joinFirst')); return; }
+  if (R.adminMuted[f]) { flash(t('adminMutedYou')); return; }
+  if (R.sos) return;
+  if (!(await ensureMic())) return;
+  if (by === 'ptt' && !R.pttHeld) return;
+  if (R.tx) return;
+  SR = S.wn === 'n' ? 6000 : 8000; acc = 0; cnt = 0; phase = 0;
+  R.tx = true; R.txBy = by || 'ptt'; R.txStart = Date.now(); seq = 0; txChunks = []; out = []; voxLast = Date.now();
+  R.scan = false; stopReplay();
+  if (S.roger) beep(1000, 60);
+  heartbeat(); render();
+}
+function stopTx(timeout) {
+  if (!R.tx) return;
+  flushTx(); R.tx = false; R.level = 0;
+  const sec = Math.max(1, Math.round((Date.now() - R.txStart) / 1000));
+  const m = { t: 'e', id: myId, n: S.name, dur: sec };
+  if (R.privateTo) MQ.pub(topicOf(active()) + '/p/' + R.privateTo, Object.assign(m, { pv: 1 })); else MQ.pub(topicOf(active()), m);
+  R.talkAcc = (R.talkAcc || 0) + sec;
+  addHistory(active(), R.privateTo ? t('youTo', R.privateName) : t('you'), sec, txChunks);
+  roger(); heartbeat();
+  if (timeout) flash(t('totCut'));
+  render();
+}
+function playChunks(key, list, delay) {
+  const c = ac(); let t = Math.max(c.currentTime + (delay || 0.12), R['nt_' + key] || 0);
+  for (const it of list) {
+    const d = Array.isArray(it) ? it[0] : it, rate = Array.isArray(it) ? it[1] : 8000;
+    const u = b64d(d), buf = c.createBuffer(1, u.length, rate), ch = buf.getChannelData(0);
+    let sum = 0; for (let i = 0; i < u.length; i++) { ch[i] = ULAW[u[i]]; sum += ch[i] * ch[i]; }
+    const s = c.createBufferSource(); s.buffer = buf; s.connect(master); s.start(t); t += buf.duration;
+    R.level = Math.min(12, Math.round(Math.sqrt(sum / u.length) * 70));
+  }
+  R['nt_' + key] = t; return t;
+}
+function addHistory(f, name, sec, chunks) {
+  R.history.push({ f, name, time: now(), dur: mmss(sec), chunks: chunks.slice() });
+  if (R.history.length > 40) R.history.shift();
+}
+function replay(i) {
+  const h = R.history[i]; if (!h || R.tx) return;
+  stopReplay(); R['nt_replay'] = 0;
+  const end = playChunks('replay', h.chunks, 0.05);
+  R.replaying = { i, name: h.name, until: Date.now() + (end - AC.currentTime) * 1000 };
+  render();
+}
+function stopReplay() { R.replaying = null; }
+function beep(fq, ms) { try { const c = ac(), o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = fq; g.gain.value = 0.05; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + ms / 1000); } catch (e) {} }
+function noise(ms) { try { const c = ac(), n = Math.floor(c.sampleRate * ms / 1000), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.05; const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(); } catch (e) {} }
+function roger() { if (S.roger) { beep(1200, 70); setTimeout(() => beep(900, 90), 90); } }
+
+/* =========================================================
+   Oda yönetimi
+   ========================================================= */
+let subscribed = {};
+function syncSubs() {
+  const want = {};
+  if (!R.entry && R.kickedFrom !== active()) { const t = topicOf(active()); want[t] = 1; want[t + '/p/' + myId] = 1; }
+  if (S.dw && other() !== active()) want[topicOf(other())] = 1;
+  for (const t in subscribed) if (!want[t]) { MQ.unsub(t); delete subscribed[t]; }
+  for (const t in want) if (!subscribed[t]) { MQ.sub(t); subscribed[t] = 1; }
+}
+function join(f) {
+  f = N(f);
+  if (!freqAllowed(f)) { R.entry = ''; flash(t('f_band')); syncSubs(); return; }
+  if (R.banned[f] && R.banned[f] > Date.now()) { flash(t('bannedRetry')); return; }
+  const old = active();
+  if (old !== f) MQ.pub(topicOf(old), { t: 'l', id: myId });
+  if (S.slot === 'A') S.freqA = f; else S.freqB = f;
+  R.entry = ''; R.privateTo = null; R.kickedFrom = null; mapFitted = false;
+  R.joined[f] = R.joined[f] || Date.now();
+  save(); syncSubs(); heartbeat(); render();
+}
+function heartbeat() {
+  if (R.entry || R.kickedFrom === active()) return;
+  const f = active();
+  MQ.pub(topicOf(f), { t: 'h', id: myId, n: S.name, j: R.joined[f] || (R.joined[f] = Date.now()), la: R.lat, lo: R.lon, tx: R.tx ? 1 : 0, sos: R.sos ? 1 : 0 });
+}
+function membersOf(f) {
+  const t = topicOf(f), m = R.members[t] || {}, list = [];
+  for (const id in m) if (Date.now() - m[id].last < 14000) list.push(Object.assign({ id }, m[id]));
+  return list;
+}
+function adminId(f) {
+  let best = { id: myId, j: R.joined[f] || Date.now() };
+  for (const p of membersOf(f)) if (p.j && (p.j < best.j || (p.j === best.j && p.id < best.id))) best = p;
+  return best.id;
+}
+function onMsg(topic, m) {
+  if (!m || m.id === myId) return;
+  const base = topic.replace(/\/p\/.*$/, '');
+  const fA = active(), fB = other();
+  const f = base === topicOf(fA) ? fA : base === topicOf(fB) ? fB : null;
+  if (!f) return;
+  const mem = (R.members[base] = R.members[base] || {});
+  const touch = () => { mem[m.id] = Object.assign(mem[m.id] || {}, { n: m.n || (mem[m.id] && mem[m.id].n) || 'Telsiz', last: Date.now() }); };
+  if (m.t === 'h') { touch(); Object.assign(mem[m.id], { j: m.j, la: m.la, lo: m.lo, sos: m.sos }); if (m.sos && !R.alerts[m.id]) sosAlert(m, f); if (!m.sos) delete R.alerts[m.id]; }
+  else if (m.t === 'l') { delete mem[m.id]; }
+  else if (m.t === 'a') {
+    touch();
+    if (mem[m.id].muted) return;
+    let inc = R.incoming[m.id];
+    if (!inc) {
+      inc = R.incoming[m.id] = { n: m.n, f, pv: !!m.pv, chunks: [], start: Date.now(), last: Date.now() };
+      if (S.roger) noise(110);
+      if (R.scan) R.scanStopUntil = Date.now() + 6000;
+    }
+    inc.last = Date.now(); inc.chunks.push([m.d, m.r || 8000]);
+    stopReplay();
+    playChunks(m.id, [[m.d, m.r || 8000]]);
+  }
+  else if (m.t === 'e') { endIncoming(m.id, m.dur); }
+  else if (m.t === 's') { touch(); Object.assign(mem[m.id], { la: m.la, lo: m.lo, sos: m.on ? 1 : 0 }); if (m.on) sosAlert(m, f); else { delete R.alerts[m.id]; flash(t('sosCancelBy', (m.n || '?').toUpperCase())); } }
+  else if (m.t === 'k' && m.to === myId && m.id === adminId(f) && f === fA) {
+    R.banned[f] = Date.now() + 10 * 60000; R.kickedFrom = f; stopTx(); syncSubs(); flash(t('kickedYou'));
+  }
+  else if (m.t === 'm' && m.to === myId && m.id === adminId(f)) {
+    R.adminMuted[f] = !!m.on; if (m.on) stopTx(); flash(m.on ? t('adminMutedYou') : t('unmutedYou'));
+  }
+  render();
+}
+function endIncoming(id, dur) {
+  const inc = R.incoming[id]; if (!inc) return;
+  delete R.incoming[id];
+  addHistory(inc.f, (inc.pv ? t('privPre') : '') + inc.n, dur || Math.max(1, Math.round((inc.last - inc.start) / 1000)), inc.chunks);
+  roger(); render();
+}
+function sosAlert(m, f) {
+  R.alerts[m.id] = 1;
+  $('sosText').innerHTML = '⚠ SOS · ' + esc(m.n || 'Telsiz') + '<br><span style="font-weight:600;font-size:13px">' + fmt(f) + ' MHz · ' + esc(roomOf(f)) + ' · ' + (m.la ? t('locOnMap') : t('noLoc')) + '</span>';
+  $('sosAlert').style.display = 'block';
+  vib(800); beep(1600, 400); setTimeout(() => beep(1600, 400), 600);
+}
+function sosSend(on) { MQ.pub(topicOf(active()), { t: 's', id: myId, n: S.name, la: R.lat, lo: R.lon, on: on ? 1 : 0 }); }
+function locate() {
+  try {
+    if (!navigator.geolocation || R.geo) return;
+    R.geo = navigator.geolocation.watchPosition((p) => { R.lat = +p.coords.latitude.toFixed(5); R.lon = +p.coords.longitude.toFixed(5); }, () => {}, { enableHighAccuracy: true, maximumAge: 15000 });
+  } catch (e) {}
+}
+
+/* =========================================================
+   Harita (OpenStreetMap / CARTO) + mesafe
+   ========================================================= */
+let MAP = null, mapLayer = null, mapFitted = false;
+function km(a, b, c, d) { // Haversine: iki nokta arası gerçek mesafe (km)
+  const r = Math.PI / 180, dLa = (c - a) * r, dLo = (d - b) * r;
+  const x = Math.sin(dLa / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dLo / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+}
+function kmText(k) { return k < 1 ? Math.round(k * 1000) + ' m' : (k < 10 ? k.toFixed(1).replace('.', ',') : Math.round(k)) + ' km'; }
+function dirText(a, b, c, d) { const y = Math.sin((d - b) * Math.PI / 180) * Math.cos(c * Math.PI / 180), x = Math.cos(a * Math.PI / 180) * Math.sin(c * Math.PI / 180) - Math.sin(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.cos((d - b) * Math.PI / 180); const deg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; return ['K', 'KD', 'D', 'GD', 'G', 'GB', 'B', 'KB'][Math.round(deg / 45) % 8]; }
+function mapInit() {
+  if (MAP || typeof L === 'undefined') return;
+  MAP = L.map('mapBox', { zoomControl: false, attributionControl: true }).setView([41.01, 28.97], 12);
+  let errs = 0, esri = false;
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(MAP);
+  osm.on('tileerror', () => { if (++errs > 3 && !esri) { esri = true; MAP.removeLayer(osm); L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri, OpenStreetMap' }).addTo(MAP); } });
+  mapLayer = L.layerGroup().addTo(MAP);
+  MAP.on('dragstart zoomstart', () => { mapFitted = true; });
+}
+function mapDraw(f, mem) {
+  mapInit(); if (!MAP) return;
+  MAP.invalidateSize(false);
+  mapLayer.clearLayers();
+  const me = R.lat != null ? [R.lat, R.lon] : null, pts = [];
+  const icon = (name, col) => L.divIcon({ className: '', html: '<div class="mk"><i style="background:' + col + '"></i><span>' + esc(name) + '</span></div>', iconSize: [0, 0] });
+  if (me) { L.marker(me, { icon: icon(t('me'), R.sos ? RED : '#ff8a2a'), zIndexOffset: 1000 }).addTo(mapLayer); pts.push(me); }
+  let list = '';
+  for (const p of mem) {
+    if (p.la == null || p.lo == null) { list += '<span style="color:var(--dim)">' + esc(p.n) + ': ' + t('locOff') + '</span>'; continue; }
+    const pos = [p.la, p.lo], col = p.sos ? RED : R.incoming[p.id] ? '#1e90ff' : '#22b14c';
+    L.marker(pos, { icon: icon(p.n, col) }).addTo(mapLayer); pts.push(pos);
+    if (me) {
+      const k = km(me[0], me[1], pos[0], pos[1]);
+      L.polyline([me, pos], { color: col, weight: 3, opacity: 0.85, dashArray: '6 6' }).addTo(mapLayer);
+      L.marker([(me[0] + pos[0]) / 2, (me[1] + pos[1]) / 2], { icon: L.divIcon({ className: '', html: '<div class="dist">' + kmText(k) + '</div>', iconSize: [0, 0] }), interactive: false }).addTo(mapLayer);
+      list += '<span style="color:' + (p.sos ? REDL : 'var(--txt)') + '">' + esc(p.n) + ': <b style="color:var(--acc)">' + kmText(k) + '</b> ' + dirText(me[0], me[1], pos[0], pos[1]) + '</span>';
+    } else list += '<span>' + esc(p.n) + '</span>';
+  }
+  if (!me) list = '<span style="color:var(--acc)">' + t('locWait') + '</span>' + list;
+  if (!mem.length) list += '<span style="color:var(--dim)">' + t('nobody') + '</span>';
+  list += '<span style="margin-left:auto"><button class="mini" data-a="mapfit" style="border:1px solid var(--main);color:var(--main)">' + t('center') + '</button></span>';
+  setH($('mapList'), list);
+  if (!mapFitted && pts.length) { if (pts.length === 1) MAP.setView(pts[0], 15); else MAP.fitBounds(pts, { padding: [30, 30], maxZoom: 16 }); mapFitted = true; }
+}
+
+/* =========================================================
+   Ekran çizimi
+   ========================================================= */
+const TABS = [['oda'], ['gecmis'], ['kayit'], ['harita'], ['ayar']];
+function speaking() {
+  if (R.replaying) return { n: '▶ ' + R.replaying.name, f: active() };
+  for (const id in R.incoming) return Object.assign({ id }, R.incoming[id]);
+  return null;
+}
+function render() {
+  const lcd = $('lcd'), f = active(), o = other(), entering = R.entry.length > 0, kicked = R.kickedFrom === f;
+  const mem = membersOf(f), n = mem.length + 1, adm = adminId(f) === myId, sp = speaking();
+  const isFav = S.favs.includes(f), rulo = S.menu === 'rulo';
+  lcd.className = 't-' + S.theme + ' f-' + (S.font || 'teko') + (rulo ? ' rulo' : '') + (R.tab === 'harita' ? ' mapmode' : '');
+  const led = (R.sos || R.sosAt) ? (Date.now() % 800 < 400 ? RED : '#400') : R.tx ? RED : sp ? '#4fd1ff' : R.conn ? '#39d353' : '#ffb020';
+  $('led').style.background = led; $('led').style.boxShadow = '0 0 10px ' + led + ', inset 0 -2px 2px rgba(0,0,0,.4)';
+  const ls = $('lockBtn').querySelector('svg'); ls.setAttribute('stroke', R.locked ? REDL : '#c9ccd2');
+  ls.querySelector('path').setAttribute('d', R.locked ? 'M5 8V5a3 3 0 0 1 6 0v3' : 'M5 8V5a3 3 0 0 1 6 0');
+  $('sosBtn').textContent = (R.sos || R.sosAt) ? '✕ SOS' : 'SOS';
+  $('sosBtn').style.background = (R.sos || R.sosAt) ? 'linear-gradient(180deg,#ff5a4a,#c4140a)' : 'linear-gradient(180deg,#d8261c,#8e0e08)';
+  if (R.sos) lcd.style.background = 'linear-gradient(180deg,#3a0c12 0%,#1d060a 100%)'; else lcd.style.background = '';
+  $('sig4').setAttribute('opacity', R.conn ? '1' : '.25');
+  // durum etiketleri
+  const chip = (l, on, c) => '<span class="chip" style="background:' + (on ? (c || 'var(--acc)') : 'transparent') + ';color:' + (on ? 'var(--onmain)' : mix('var(--dim)', 60)) + '">' + l + '</span>';
+  let ch = chip(S.slot, true) + chip('DW', S.dw) + chip('VOX', S.vox) + chip('NR', S.nr) + chip('BT', S.bt, 'var(--main)');
+  if (S.passes[f]) ch += chip(t('c_pass'), true, 'var(--ok)');
+  if (S.bg) ch += chip(t('c_bg'), true, 'var(--ok)');
+  if (R.locked) ch += chip(t('c_lock'), true, REDL);
+  if (!R.conn) ch += chip(t('c_conn'), true, REDL);
+  setH($('chips'), ch);
+  $('clock').textContent = now();
+  // ana kanal
+  let label = entering ? t('enterFreq') : kicked ? t('kickedLbl') : t('channel', S.slot);
+  if (R.privateTo && !entering) label = t('privCall', R.privateName.toUpperCase());
+  $('label').textContent = label; $('label').style.color = R.privateTo ? 'var(--main)' : 'var(--acc)';
+  const pi = PRESETS.indexOf(f);
+  $('roomNo').textContent = (isFav ? '★' : '☆') + ' ' + t('roomLbl') + ' ' + (entering ? '—' : pi >= 0 ? pi + 1 : t('private'));
+  $('users').textContent = entering ? '' : '● ' + t('people', n);
+  // A ve B: yan yana iki eşit kanal ekranı
+  const oSlot = S.slot === 'A' ? 'B' : 'A', oTalk = sp && sp.f === o && sp.f !== f;
+  document.querySelectorAll('.ch').forEach((el) => {
+    const slot = el.dataset.v, isAct = slot === S.slot, fr = slot === 'A' ? S.freqA : S.freqB;
+    el.classList.toggle('on', isAct);
+    const chip = el.querySelector('.chS'), stt = el.querySelector('.chState'), F = el.querySelector('.chF'), Rr = el.querySelector('.chR');
+    chip.style.background = isAct ? 'var(--acc)' : (S.dw ? 'var(--soft)' : 'transparent'); chip.style.color = isAct || S.dw ? 'var(--onmain)' : 'var(--dim)'; chip.style.border = '1px solid ' + (isAct ? 'var(--acc)' : 'var(--dim)');
+    let st = '', sc = 'var(--dim)';
+    if (isAct) { if (R.tx) { st = 'TX'; sc = REDL; } else if (sp && sp.f === f) { st = '● RX'; sc = 'var(--main)'; } else if (entering) { st = t('s_entry'); sc = 'var(--acc)'; } else { st = t('s_active'); sc = 'var(--ok)'; } }
+    else { if (oTalk) { st = '● RX'; sc = 'var(--main)'; } else if (S.dw) { st = t('s_listen'); sc = 'var(--ok)'; } else st = t('s_standby'); }
+    stt.textContent = st; stt.style.color = sc;
+    const bd = el.querySelector('.chB'); bd.textContent = isAct && entering ? '' : (bandOf(fr) || t('private')); bd.style.color = 'var(--dim)';
+    F.innerHTML = isAct && entering ? bigHTML(R.entry, (S.font || '').startsWith('dseg') ? '!' : '_') : bigHTML(N(fr), '0');
+    F.style.color = isAct || S.dw ? 'var(--main)' : 'var(--dim)'; F.style.textShadow = isAct ? '0 0 10px var(--glow)' : 'none';
+    Rr.textContent = isAct && entering ? t('searching') : roomOf(fr); Rr.style.color = isAct ? 'var(--txt)' : 'var(--dim)';
+  });
+  // harita modu kısa başlık
+  $('miniSlot').textContent = S.slot; $('miniSlot').style.background = 'var(--acc)'; $('miniSlot').style.color = 'var(--onmain)';
+  $('miniFreq').innerHTML = bigHTML(N(f), '0'); $('miniRoom').textContent = roomOf(f) + ' · ' + t('people', n);
+  // konuşan
+  let tn = t('idle'), tb = 'rgba(255,255,255,.05)', tf = 'var(--dim)';
+  if (R.sos) { tn = t('emerg'); tb = 'rgba(255,59,48,.35)'; tf = '#fff'; }
+  else if (R.tx) { tn = R.privateTo ? t('privTo', R.privateName.toUpperCase()) : t('youTalk'); tb = 'rgba(255,59,48,.25)'; tf = REDL; }
+  else if (sp) { tn = (sp.f !== f ? oSlot + ' · ' : '') + (sp.pv ? t('privPre').toUpperCase() : '') + String(sp.n || '?').toUpperCase(); tb = mix('var(--main)', 18); tf = 'var(--txt)'; }
+  $('talk').style.background = tb; $('talkName').textContent = tn; $('talkName').style.color = tf; $('talkMic').setAttribute('stroke', 'currentColor'); $('talkMic').style.color = tf;
+  const mc = R.tx ? REDL : 'var(--main)'; let mh = '';
+  for (let i = 0; i < 12; i++) mh += '<div style="height:' + (25 + i * 6.5) + '%;background:' + (i < R.level ? (i > 9 ? 'var(--acc)' : mc) : mix('var(--dim)', 25)) + '"></div>';
+  $('meter').innerHTML = mh;
+  // sekmeler / rulo
+  setH($('tabs'), TABS.map(([id]) => '<button data-a="tab" data-v="' + id + '" style="background:' + (R.tab === id ? 'var(--main)' : 'transparent') + ';color:' + (R.tab === id ? 'var(--onmain)' : 'var(--soft)') + '">' + t('tab_' + id) + '</button>').join(''));
+  const ti = TABS.findIndex((t) => t[0] === R.tab);
+  let dr = '';
+  for (let k = 0; k < TABS.length; k++) {
+    const tb = TABS[k], d = Math.abs(k - ti);
+    dr += '<button data-a="tab" data-v="' + tb[0] + '" style="color:' + (d === 0 ? 'var(--onmain)' : 'var(--soft)') + ';background:' + (d === 0 ? 'var(--main)' : 'transparent') + ';opacity:' + Math.max(.35, 1 - d * 0.25) + ';transform:scaleY(' + Math.max(.6, 1 - d * 0.15) + ')">' + t('tab_' + tb[0]) + '</button>';
+  }
+  setH($('drum'), dr);
+  for (const [id] of TABS) $('sec-' + id).classList.toggle('on', id === R.tab);
+  setH($('c-oda'), paneOda(f, mem, adm));
+  setH($('c-gecmis'), paneGecmis(f));
+  setH($('c-kayit'), paneKayit(f));
+  setH($('c-ayar'), paneAyar(f));
+  if (R.tab === 'harita') mapDraw(f, mem);
+  // durum çubuğu
+  let st = R.conn ? t('st_rx') : t('st_conn'), sb = mix('var(--ok)', 15), sf = 'var(--ok)';
+  const red = () => { sb = RED; sf = '#fff'; }, amber = () => { sb = mix('var(--acc)', 22); sf = 'var(--acc)'; }, blue = () => { sb = mix('var(--main)', 20); sf = 'var(--main)'; };
+  if (!R.conn) amber();
+  if (R.sos) { st = t('st_sosSent', R.lat ? t('locShared') : t('locFail')); red(); }
+  else if (R.sosAt) { st = t('st_sosIn', Math.max(1, Math.ceil((R.sosAt - Date.now()) / 1000))); red(); }
+  else if (R.flash) { st = R.flash; amber(); }
+  else if (R.tx) { st = 'TX ● ' + mmss(Math.floor((Date.now() - R.txStart) / 1000)) + ' / ' + mmss(S.tot) + (R.txBy === 'vox' ? ' · VOX' : ''); red(); }
+  else if (R.replaying) { st = t('st_replay'); blue(); }
+  else if (sp) { st = R.scan ? t('st_scanFound') : t('st_rxIn'); blue(); }
+  else if (R.scan) { st = t('st_scan'); blue(); }
+  else if (entering) { st = (R.entry.length === 6 || R.entry.length === 8) ? (freqAllowed(N(R.entry)) ? t('st_pressOk') : t('f_band')) : t('st_type'); amber(); }
+  else if (R.locked) { st = t('st_lock'); amber(); }
+  else if (R.adminMuted[f]) { st = t('adminMutedYou'); amber(); }
+  else if (S.vox && R.conn) { st = t('st_vox'); }
+  $('status').textContent = st; $('status').style.background = sb; $('status').style.color = sf;
+  // bas-konuş (düz turuncu)
+  $('ptt').style.background = R.tx ? 'linear-gradient(180deg,#ff5a3c,#d63a1e)' : 'linear-gradient(180deg,#ffa24a,#ff7a1a)';
+  $('pttLabel').textContent = R.tx ? (R.privateTo ? t('ptt_priv') : t('ptt_tx')) : S.vox ? t('ptt_vox') : t('ptt');
+
+}
+
+function paneOda(f, mem, adm) {
+  if (R.entry) return '<span style="color:var(--dim)">' + t('o_type') + '</span>';
+  if (R.kickedFrom === f) return '<span style="color:var(--acc)">' + t('o_kicked') + '</span>';
+  let h = '<div class="prow"><span class="dot" style="background:' + (R.tx ? REDL : 'var(--ok)') + '"></span><span class="pname" style="color:var(--txt)">' + esc(S.name) + ' ' + t('o_you') + (adm ? ' · ' + t('o_admin') : '') + '</span><span style="font-size:.78em;font-weight:800;color:' + REDL + '">' + (R.tx ? t('talking') : '') + '</span></div>';
+  if (!mem.length) h += '<span style="font-size:.85em;color:var(--dim)">' + t('o_empty', fmt(f)) + '</span>';
+  for (const p of mem) {
+    const talking = R.incoming[p.id], priv = R.privateTo === p.id;
+    let dist = '';
+    if (R.lat != null && p.la != null) dist = ' · ' + kmText(km(R.lat, R.lon, p.la, p.lo));
+    h += '<div class="prow"><span class="dot" style="background:' + (p.sos ? RED : talking ? 'var(--main)' : p.muted ? 'var(--acc)' : 'var(--ok)') + '"></span>' +
+      '<span class="pname" style="color:' + (talking ? 'var(--txt)' : 'var(--soft)') + '">' + esc(p.n) + '<span style="color:var(--dim);font-weight:600">' + dist + '</span></span>' +
+      '<span style="font-size:.78em;font-weight:800;color:' + (p.sos ? REDL : talking ? 'var(--main)' : 'var(--acc)') + '">' + (p.sos ? 'SOS' : talking ? t('talking') : p.muted ? t('muted') : '') + '</span>' +
+      '<button class="mini" data-a="priv" data-v="' + p.id + '" style="border:1px solid var(--main);color:var(--main);background:' + (priv ? mix('var(--main)', 30) : 'transparent') + '">' + t('private') + '</button>' +
+      '<button class="mini" data-a="mute" data-v="' + p.id + '" style="border:1px solid var(--acc);color:var(--acc)">' + (p.muted ? t('unmute') : t('mute')) + '</button>' +
+      (adm ? '<button class="mini" data-a="kick" data-v="' + p.id + '" style="border:1px solid ' + REDL + ';color:' + REDL + '">' + t('kick') + '</button>' : '') + '</div>';
+  }
+  if (adm && mem.length) h += '<span style="font-size:.72em;color:var(--dim)">' + t('o_adminHint') + '</span>';
+  return h;
+}
+function paneGecmis(f) {
+  const list = R.history.map((x, i) => Object.assign({ i }, x)).filter((x) => x.f === f).reverse();
+  if (!list.length) return '<span style="font-size:.85em;color:var(--dim)">' + t('g_empty') + '</span>';
+  return list.map((x) => '<div class="hrow"><button class="play" data-a="replay" data-v="' + x.i + '" style="background:' + (R.replaying && R.replaying.i === x.i ? mix('var(--main)', 35) : 'transparent') + '" aria-label="Tekrar dinle"><svg width="10" height="12" viewBox="0 0 10 12"><path d="M1 1l8 5-8 5z" fill="currentColor" style="color:var(--main)"/></svg></button><span style="flex:1;font-weight:700;color:var(--txt)">' + esc(x.name) + '</span><span class="mono" style="color:var(--dim)">' + x.time + ' · ' + x.dur + '</span></div>').join('');
+}
+function paneKayit(f) {
+  return S.favs.map((x) => '<button class="fav" data-a="go" data-v="' + x + '" style="background:' + (x === f ? mix('var(--main)', 22) : 'rgba(255,255,255,.04)') + '"><span class="mono" style="color:var(--main)">★ ' + fmt(x) + '</span><span style="font-weight:700;color:var(--txt)">' + esc(roomOf(x)) + '</span></button>').join('') +
+    '<span style="font-size:.75em;color:var(--dim)">' + t('k_hint') + '</span>';
+}
+function paneAyar(f) {
+  const onOff = (v) => v ? t('on') : t('off');
+  const row = (a, l, v, on) => '<button class="set" data-a="' + a + '"><b>' + l + '</b><span style="background:' + (on ? mix('var(--ok)', 20) : 'rgba(255,255,255,.06)') + ';color:' + (on ? 'var(--ok)' : 'var(--dim)') + '">' + v + '</span></button>';
+  const lname = S.lang === 'auto' ? t('auto') + ' · ' + (LANGS.find((l) => l[0] === curLang()) || LANGS[1])[1] : (LANGS.find((l) => l[0] === S.lang) || LANGS[1])[1];
+  return (ADM.on ? '<button class="set" data-a="admin" style="background:' + mix('var(--acc)', 25) + '"><b style="color:var(--acc)">YÖNETİCİ PANELİ</b><span style="background:var(--acc);color:#111">AÇ</span></button>' : '') + row('s_lang', t('a_lang') + (curLang() === 'en' ? '' : ' / Language'), lname, true) +
+    row('s_theme', t('a_lcd'), t('th_' + S.theme), true) +
+    row('s_font', t('a_font'), (FONTS.find((x) => x[0] === S.font) || FONTS[0])[1], true) +
+    row('s_menu', t('a_menu'), S.menu === 'rulo' ? t('a_rulo') : t('a_tabs'), true) +
+    row('s_name', t('a_name'), esc(S.name), true) +
+    row('s_roger', t('a_roger'), onOff(S.roger), S.roger) +
+    row('k_step', t('a_step'), String(S.step).replace('.', ',') + ' kHz', true) +
+    row('k_txp', t('a_txp'), S.txp === 'lo' ? t('v_low') : t('v_high'), S.txp !== 'lo') +
+    row('k_wn', t('a_wn'), S.wn === 'n' ? t('v_narrow') : t('v_wide'), S.wn !== 'n') +
+    row('k_save', t('a_save'), onOff(S.save), S.save) +
+    row('k_abr', t('a_abr'), onOff(S.abr), S.abr) +
+    row('k_beep', t('a_beep'), onOff(S.keyBeep !== false), S.keyBeep !== false) +
+    row('s_vox', t('a_vox'), onOff(S.vox), S.vox) +
+    row('s_nr', t('a_nr'), onOff(S.nr), S.nr) +
+    row('s_bg', t('a_bg'), onOff(S.bg), S.bg) +
+    row('s_dw', t('a_dw'), onOff(S.dw), S.dw) +
+    row('s_bt', t('a_bt'), onOff(S.bt), S.bt) +
+    row('s_tot', t('a_tot'), t('sec', S.tot), true) +
+    row('s_pass', t('a_pass'), !passAllowed() ? t('noPerm') : S.passes[f] ? t('on') : t('none'), passAllowed() && !!S.passes[f]) +
+    row('s_off', t('a_off'), t('soon'), false) +
+    '<span style="font-size:.72em;color:#3fa3ff;padding-top:4px">' + t('h_long') + '</span>' +
+    '<span style="font-size:.7em;color:var(--dim);padding-top:4px">' + t('statsNote') + '</span>' +
+    '<button data-a="ver" style="background:transparent;text-align:left;font-size:.72em;color:var(--dim);padding:6px 0;min-height:30px">' + 'Cep Telsizi · ' + t('version') + ' ' + VERSION + ' · Özdemir ALTUNTAŞ</button>';
+}
+
+/* ---------- rulo: elle kaydırınca bölüm değişir ---------- */
+let ruloLock = 0;
+$('pane').addEventListener('scroll', () => {
+  if (S.menu !== 'rulo' || Date.now() < ruloLock) return;
+  clearTimeout(window._rs);
+  window._rs = setTimeout(() => {
+    const p = $('pane'), i = Math.round(p.scrollTop / p.clientHeight), t = TABS[Math.max(0, Math.min(TABS.length - 1, i))][0];
+    if (t !== R.tab) { R.tab = t; tap(1); if (t === 'harita') { locate(); mapFitted = false; } render(); }
+  }, 90);
+}, { passive: true });
+function scrollToTab() {
+  if (S.menu !== 'rulo') return;
+  const p = $('pane'), i = TABS.findIndex((t) => t[0] === R.tab);
+  ruloLock = Date.now() + 600; p.scrollTo({ top: i * p.clientHeight, behavior: 'smooth' });
+}
+
+/* =========================================================
+   Tuşlar
+   ========================================================= */
+function stepFreq(d) {
+  const f = N(active());
+  const rng = { VHF: [13600000, 17400000], UHF: [40000000, 52000000] }[bandOf(f) || 'UHF'];
+  let v = parseInt(f, 10) + d * Math.round(S.step * 100);
+  if (v > rng[1]) v = rng[0]; if (v < rng[0]) v = rng[1];
+  const nf = String(v).padStart(8, '0');
+  if (!R.stepFrom) R.stepFrom = f;
+  if (S.slot === 'A') S.freqA = nf; else S.freqB = nf;
+  R.entry = ''; R.privateTo = null; R.scan = false;
+  clearTimeout(R.stepT);
+  R.stepT = setTimeout(() => { if (R.stepFrom && R.stepFrom !== nf) MQ.pub(topicOf(R.stepFrom), { t: 'l', id: myId }); R.stepFrom = null; R.joined[nf] = Date.now(); mapFitted = false; save(); syncSubs(); heartbeat(); render(); }, 700);
+  render();
+}
+function lastReplay() { const f = active(); for (let i = R.history.length - 1; i >= 0; i--) if (R.history[i].f === f) { replay(i); flash(t('f_replay')); return; } flash(t('f_noReplay')); }
+function fnKey(f) {
+  const oo = (v) => v ? t('on') : t('off');
+  switch (f) {
+    case 'step': { const st = [6.25, 12.5, 25, 100], i = st.indexOf(S.step); S.step = st[(i + 1) % st.length]; save(); flash(t('a_step') + ': ' + String(S.step).replace('.', ',') + ' kHz'); break; }
+    case 'txp': S.txp = S.txp === 'lo' ? 'hi' : 'lo'; save(); flash(t('a_txp') + ': ' + (S.txp === 'lo' ? t('v_low') : t('v_high'))); break;
+    case 'save': S.save = !S.save; save(); flash(t('a_save') + ': ' + oo(S.save)); break;
+    case 'vox': act('s_vox'); return;
+    case 'wn': S.wn = S.wn === 'n' ? 'w' : 'n'; save(); flash(t('a_wn') + ': ' + (S.wn === 'n' ? t('v_narrow') : t('v_wide'))); break;
+    case 'abr': S.abr = !S.abr; save(); try { if (hasAndroid) Android.keepScreen(!!S.abr); } catch (e) {} flash(t('a_abr') + ': ' + oo(S.abr)); break;
+    case 'tdr': act('s_dw'); return;
+    case 'beep': S.keyBeep = !S.keyBeep; save(); flash(t('a_beep') + ': ' + oo(S.keyBeep)); break;
+    case 'tot': act('s_tot'); return;
+    case 'sql': act('s_nr'); return;
+    case 'lock': R.locked = !R.locked; flash(R.locked ? t('f_lockOn') : t('f_lockOff')); break;
+  }
+  render();
+}
+function stepRoom(d) { const f = active(), i = PRESETS.indexOf(f); join(PRESETS[(i + d + PRESETS.length) % PRESETS.length]); }
+function setTab(t) { R.tab = t; if (t === 'harita') { locate(); mapFitted = false; } render(); scrollToTab(); }
+function act(a, v) {
+  ac();
+  const free = ['lock', 'sos', 'sosSeen'];
+  if (R.locked && !free.includes(a)) { flash(t('f_locked')); return; }
+  const f = active();
+  switch (a) {
+    case 'lock': R.locked = !R.locked; flash(R.locked ? t('f_lockOn') : t('f_lockOff')); break;
+    case 'sos':
+      if (R.sos || R.sosAt) { if (R.sos) sosSend(false); R.sos = false; R.sosAt = 0; flash(t('f_sosOff')); }
+      else { locate(); R.sosAt = Date.now() + 3000; setTab('harita'); beep(1400, 120); vib(100); }
+      break;
+    case 'sosSeen': $('sosAlert').style.display = 'none'; setTab('harita'); return;
+    case 'menu': setTab(TABS[(TABS.findIndex((t) => t[0] === R.tab) + 1) % TABS.length][0]); return;
+    case 'tab': setTab(v); return;
+    case 'mapfit': mapFitted = false; break;
+    case 'ok': case 'ok2':
+      if (R.entry.length === 6 || R.entry.length === 8) join(N(R.entry));
+      else if (R.entry.length) flash(t('f_6'));
+      else if (a === 'ok2') lastReplay();
+      else { setTab('oda'); flash(roomOf(active()) + ' · ' + t('people', membersOf(active()).length + 1)); return; }
+      break;
+    case 'exit': case 'del':
+      if (a === 'del' && R.entry) { R.entry = R.entry.slice(0, -1); if (!R.entry) syncSubs(); break; }
+      if (R.entry || R.privateTo || R.scan) { R.entry = ''; R.privateTo = null; R.scan = false; syncSubs(); break; }
+      if (R.replaying) { R.replaying = null; break; }
+      setTab('oda'); flash(t('f_home')); return;
+    case 'up': stepFreq(1); return;
+    case 'down': stepFreq(-1); return;
+    case 'slot': if (v === S.slot) break;
+    case 'swap': R.entry = ''; R.privateTo = null; S.slot = S.slot === 'A' ? 'B' : 'A'; R.joined[active()] = R.joined[active()] || Date.now(); mapFitted = false; save(); syncSubs(); heartbeat(); break;
+    case 'scan': R.scan = !R.scan; R.entry = ''; if (S.favs.length < 2 && R.scan) { R.scan = false; flash(t('f_scan2')); } break;
+    case 'fav': { const has = S.favs.includes(f); S.favs = has ? S.favs.filter((x) => x !== f) : S.favs.concat([f]); save(); flash(has ? t('f_unsaved') : t('f_saved')); setTab('kayit'); return; }
+    case 'go': join(v); break;
+    case 'replay': replay(+v); break;
+    case 'priv': { const p = membersOf(f).find((x) => x.id === v); if (R.privateTo === v) { R.privateTo = null; flash(t('f_privOff')); } else if (p) { R.privateTo = v; R.privateName = p.n; flash(t('f_privOn', p.n.toUpperCase())); } break; }
+    case 'mute': {
+      const tp = topicOf(f), m = R.members[tp] && R.members[tp][v]; if (!m) break;
+      m.muted = !m.muted;
+      if (adminId(f) === myId) MQ.pub(tp, { t: 'm', id: myId, to: v, on: m.muted ? 1 : 0 });
+      flash(m.muted ? t('f_muted', m.n.toUpperCase()) : t('f_unmuted', m.n.toUpperCase())); break;
+    }
+    case 'kick': {
+      const tp = topicOf(f), m = R.members[tp] && R.members[tp][v]; if (!m || adminId(f) !== myId) break;
+      if (!confirm(t('q_kick', m.n))) break;
+      MQ.pub(tp, { t: 'k', id: myId, to: v }); delete R.members[tp][v]; flash(t('f_kicked', m.n.toUpperCase())); break;
+    }
+    case 's_lang': { const order = ['auto'].concat(LANG_CODES), i = order.indexOf(S.lang || 'auto'); S.lang = order[(i + 1) % order.length]; save(); applyLang(); flash(t('f_lang', S.lang === 'auto' ? t('auto') : LANGS.find((l) => l[0] === S.lang)[1])); break; }
+    case 's_font': { const i = FONTS.findIndex((x) => x[0] === S.font); S.font = FONTS[(i + 1) % FONTS.length][0]; save(); flash(t('a_font') + ': ' + FONTS[(i + 1) % FONTS.length][1]); break; }
+    case 's_theme': { const i = THEMES.findIndex((x) => x[0] === S.theme); S.theme = THEMES[(i + 1) % THEMES.length][0]; save(); flash(t('f_lcd', t('th_' + S.theme))); break; }
+    case 's_menu': S.menu = S.menu === 'rulo' ? 'sekme' : 'rulo'; save(); flash(S.menu === 'rulo' ? t('f_rulo') : t('f_tabs')); render(); setTimeout(scrollToTab, 50); return;
+    case 's_name': { const nm = prompt(t('q_name'), S.name); if (nm && nm.trim()) { S.name = nm.trim().slice(0, 18); save(); heartbeat(); } break; }
+    case 's_roger': S.roger = !S.roger; save(); if (S.roger) roger(); break;
+    case 's_vox': S.vox = !S.vox; save(); if (S.vox) ensureMic(); else if (R.tx && R.txBy === 'vox') stopTx(); flash(t('f_vox', S.vox ? t('on') : t('off'))); break;
+    case 's_nr': S.nr = !S.nr; save(); flash(t('f_nr', S.nr ? t('on') : t('off'))); break;
+    case 's_bg': S.bg = !S.bg; save(); applyBg(); flash(S.bg ? t('f_bgOn') : t('f_bgOff')); break;
+    case 's_dw': S.dw = !S.dw; save(); syncSubs(); flash(t('f_dw', S.dw ? t('on') : t('off'))); break;
+    case 's_bt': S.bt = !S.bt; save(); flash(S.bt ? t('f_btOn') : t('f_btOff')); break;
+    case 's_tot': S.tot = S.tot === 30 ? 60 : S.tot === 60 ? 90 : S.tot === 90 ? 180 : 30; save(); flash(t('f_tot', S.tot)); break;
+    case 's_pass': {
+      if (!passAllowed()) { flash(t('f_noPerm')); break; }
+      const cur = S.passes[f] || '';
+      const p = prompt(t('q_pass', fmt(f)), cur);
+      if (p === null) break;
+      MQ.pub(topicOf(f), { t: 'l', id: myId });
+      if (p.trim()) S.passes[f] = p.trim(); else delete S.passes[f];
+      save(); syncSubs(); heartbeat(); flash(p.trim() ? t('f_passOn') : t('f_passOff')); break;
+    }
+    case 's_off': flash(t('f_offSoon')); break;
+    case 'admin': openAdmin(); return;
+    case 'k_step': case 'k_txp': case 'k_wn': case 'k_save': case 'k_abr': case 'k_beep': fnKey(a.slice(2)); return;
+    case 'ver': {
+      R.verTaps = (Date.now() - (R.verLast || 0) < 1500 ? (R.verTaps || 0) : 0) + 1; R.verLast = Date.now();
+      if (R.verTaps < 5) break;
+      R.verTaps = 0;
+      if (ADM.on) { openAdmin(); return; }
+      const pw = prompt('Geliştirici şifresi:', ''); if (!pw) break;
+      adminUnlock(pw.trim()).then(() => { flash('YÖNETİCİ GİRİŞİ YAPILDI'); syncSubs(); openAdmin(); render(); }).catch(() => flash('ŞİFRE YANLIŞ'));
+      break;
+    }
+  }
+  render();
+}
+function applyBg() { try { if (hasAndroid) { Android.background(!!S.bg); Android.keepScreen(!!S.abr); } } catch (e) {} }
+
+let lpT = null, lpFired = false;
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (S.keyBeep !== false && b.id !== 'ptt') beep(1900, 16);
+  lpFired = false; clearTimeout(lpT);
+  if (b.dataset.f) lpT = setTimeout(() => { lpFired = true; tap(2); if (R.locked && b.dataset.f !== 'lock') { flash(t('f_locked')); return; } fnKey(b.dataset.f); }, 550);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => document.addEventListener(ev, () => clearTimeout(lpT)));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (lpFired) { lpFired = false; return; }
+  if (b.dataset.d) { if (R.locked) { flash(t('f_locked')); return; } if (R.entry.length < 8) { R.entry += b.dataset.d; R.scan = false; } render(); return; }
+  if (b.dataset.a) act(b.dataset.a, b.dataset.v);
+});
+const ptt = $('ptt');
+ptt.addEventListener('pointerdown', (e) => { e.preventDefault(); R.pttHeld = true; tap(2); try { ptt.setPointerCapture(e.pointerId); } catch (x) {} ac(); startTx('ptt'); });
+const pttUp = () => { if (R.pttHeld) tap(1); R.pttHeld = false; if (R.tx && R.txBy === 'ptt') stopTx(); };
+ptt.addEventListener('pointerup', pttUp); ptt.addEventListener('pointercancel', pttUp); ptt.addEventListener('lostpointercapture', pttUp);
+ptt.addEventListener('contextmenu', (e) => e.preventDefault());
+window.btKey = () => { if (!S.bt) { flash(t('f_btHint')); return; } if (R.tx) stopTx(); else startTx('bt'); };
+
+/* =========================================================
+   Zamanlayıcı
+   ========================================================= */
+let tick = 0;
+setInterval(() => {
+  tick++;
+  if (S.save && tick % 2 && !R.tx && !speaking()) return;
+  const t = Date.now();
+  if (R.sosAt && t >= R.sosAt) { R.sosAt = 0; R.sos = true; sosSend(true); beep(1600, 300); vib(500); }
+  if (R.sos && tick % 12 === 0) sosSend(true);
+  if (R.tx && t - R.txStart > S.tot * 1000) stopTx(true);
+  for (const id in R.incoming) if (t - R.incoming[id].last > 1500) endIncoming(id);
+  if (R.replaying && t > R.replaying.until) R.replaying = null;
+  if (R.flash && t > R.flashUntil) R.flash = '';
+  if (!R.tx && !speaking()) R.level = 0;
+  if (R.scan && !R.tx && !speaking() && t > R.scanStopUntil && tick % 7 === 0 && S.favs.length > 1) {
+    const f = active(), nx = S.favs[(S.favs.indexOf(f) + 1) % S.favs.length]; join(nx);
+  }
+  if (tick % 10 === 0) heartbeat();
+  render();
+}, 400);
+
+/* ---------- açılış ---------- */
+if (!S.name) {
+  const nm = prompt(t('q_welcome'), '');
+  S.name = (nm && nm.trim()) ? nm.trim().slice(0, 18) : 'Radio-' + myId.slice(0, 4).toUpperCase();
+  save();
+}
+S.freqA = N(S.freqA); S.freqB = N(S.freqB); S.favs = (S.favs || []).map(N); S.openF = (S.openF || []).map(N);
+{ const np = {}; for (const k in S.passes) np[N(k)] = S.passes[k]; S.passes = np; }
+if (!bandOf(S.freqA) && !(S.openF || []).includes(S.freqA)) S.freqA = '44600600';
+if (!bandOf(S.freqB) && !(S.openF || []).includes(S.freqB)) S.freqB = '14550000';
+S.favs = S.favs.filter((x) => bandOf(x) || (S.openF || []).includes(x));
+R.joined[active()] = Date.now();
+applyLang();
+try { if (hasAndroid && S.abr) Android.keepScreen(true); } catch (e) {}
+MQ.sub(G_TOPIC + myId); MQ.sub(OPEN_TOPIC);
+adminRestore().then(() => render());
+setTimeout(sendStats, 6000); setInterval(sendStats, 30000);
+/* ---------- otomatik güncelleme (GitHub Releases) ---------- */
+const REPO = 'ozdemiraltuntas/cep-telsizi';
+const verNum = (v) => String(v).replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
+function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+async function checkUpdate() {
+  if (!hasAndroid) return;
+  try {
+    const r = await fetch('https://api.github.com/repos/' + REPO + '/releases/latest', { cache: 'no-store' }); if (!r.ok) return;
+    const j = await r.json(), v = (j.tag_name || '').replace(/^v/, '');
+    if (!newer(v, VERSION) || LS('skipVer') === v) return;
+    const a = (j.assets || []).find((x) => /\.apk$/i.test(x.name)); if (!a) return;
+    if (confirm(t('upd_q', v))) Android.openUrl(a.browser_download_url); else LS('skipVer', v);
+  } catch (e) {}
+}
+setTimeout(checkUpdate, 8000);
+locate();
+syncSubs(); applyBg(); MQ.connect(); render(); setTimeout(scrollToTab, 100);
+window.addEventListener('resize', () => { if (MAP) MAP.invalidateSize(false); setTimeout(scrollToTab, 50); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ac(); heartbeat(); } });
+</script>
+</body>
+</html>

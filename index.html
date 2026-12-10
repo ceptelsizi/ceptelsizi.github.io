@@ -281,7 +281,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.2.9';
+const VERSION = '1.3.0';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -674,7 +674,7 @@ function render() {
   const lcd = $('lcd'), f = active(), o = other(), entering = R.entry.length > 0, kicked = R.kickedFrom === f;
   const mem = membersOf(f), n = mem.length + 1, adm = adminId(f) === myId, sp = speaking();
   const isFav = S.favs.includes(f), rulo = S.menu === 'rulo';
-  lcd.className = 't-' + S.theme + (LIT.includes(S.theme) ? ' lit' : '') + ' f-' + (S.font || 'teko') + (rulo ? ' rulo' : '') + (R.tab === 'harita' ? ' mapmode' : '');
+  lcd.className = 't-' + S.theme + (LIT.includes(S.theme) ? ' lit' : '') + ' f-' + (S.font || 'teko') + (rulo ? ' rulo' : '');
   const led = (R.sos || R.sosAt) ? (Date.now() % 800 < 400 ? RED : '#400') : R.tx ? RED : sp ? '#4fd1ff' : R.conn ? '#39d353' : '#ffb020';
   $('led').style.background = led; $('led').style.boxShadow = '0 0 10px ' + led + ', inset 0 -2px 2px rgba(0,0,0,.4)';
   const ls = $('lockBtn').querySelector('svg'); ls.setAttribute('stroke', R.locked ? REDL : '#c9ccd2');

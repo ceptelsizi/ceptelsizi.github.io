@@ -259,6 +259,6 @@ public class MainActivity extends Activity {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
         }
         @JavascriptInterface
-        public String version() { return "1.2.9"; }
+        public String version() { return "1.3.0"; }
     }
 }

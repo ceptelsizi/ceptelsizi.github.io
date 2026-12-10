@@ -97,6 +97,7 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 /* ---------- ışıklı LCD temaları (gerçek telsiz ekranı) ---------- */
 #lcd .chF{position:relative}
 #lcd .gh{display:none}
+#lcd.t-mavi{--freq:#ffffff}
 #lcd .chF .gh{display:none;position:absolute;left:0;top:0;opacity:.09;pointer-events:none}
 #lcd .chF .rv{position:relative}
 #lcd.f-dseg7 .chF .gh,#lcd.f-dseg14 .chF .gh{display:inline}
@@ -112,22 +113,11 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 #lcd.lit #tabs button{border-color:var(--main)}
 #lcd.lit #c-ayar{counter-reset:mn}
 #lcd.lit .set{border-bottom:1px solid rgba(0,0,0,.15)}
-#lcd.lit .set b::before{counter-increment:mn;content:counter(mn,decimal-leading-zero);font-family:'DSEG7',monospace;font-weight:400;font-size:.9em;margin-right:.7em;opacity:.85}
+#lcd.lit .set b::before{counter-increment:mn;content:counter(mn,decimal-leading-zero);font-family:'DSEG7',monospace;font-weight:400;font-size:.78em;margin-right:.45em;opacity:.85}
 #lcd.lit .set span{background:transparent!important;color:var(--txt)!important;border:1.5px solid var(--txt);border-radius:2px}
 #lcd.lit .set span.on{background:var(--txt)!important;color:var(--onmain)!important}
 #lcd.lit .set:active{background:var(--txt);filter:none;transform:none}
 #lcd.lit .set:active b,#lcd.lit .set:active span{color:var(--onmain)!important;border-color:var(--onmain)}
-#lcd.t-renkli{--bg1:#0b1830;--bg2:#06101f;--main:#f1f5fb;--acc:#22c55e;--txt:#e8eef7;--dim:#7c8ba3;--ok:#4ade80;--soft:#a3b3c9;--onmain:#052e14;--glow:rgba(255,255,255,.18);--panel:rgba(255,255,255,.03);--tab:#22c55e;--ontab:#052e14;--mapf:none}
-#lcd.t-renkli .ch{background:rgba(255,255,255,.03);border-color:#2b3a52}
-#lcd.t-renkli .ch.on{border:2px solid #22c55e;background:#0d1d17;box-shadow:none}
-#lcd.t-renkli #c-ayar{counter-reset:mn;gap:3px}
-#lcd.t-renkli .set{border:0;border-radius:5px;background:#0f1a2c;padding:0 8px}
-#lcd.t-renkli .set b::before{counter-increment:mn;content:counter(mn,decimal-leading-zero);font-size:.85em;margin-right:.7em;color:#64748b}
-#lcd.t-renkli .set span{background:transparent!important;color:#93c5fd!important}
-#lcd.t-renkli .set span.on{color:#4ade80!important}
-#lcd.t-renkli .set:nth-child(4n+2) span.on{color:#fbbf24!important}
-#lcd.t-renkli .set:nth-child(4n+3) span.on{color:#f87171!important}
-#lcd.t-renkli .set:active{box-shadow:inset 0 0 0 1.5px #22c55e;background:#0d1d17;transform:none}
 .glare{position:absolute;left:0;top:0;right:0;height:40%;background:linear-gradient(170deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 60%,transparent 61%);pointer-events:none;z-index:2}
 .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .chip{padding:0 4px;border-radius:3px}
@@ -171,8 +161,8 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 .play{width:30px;height:26px;flex-shrink:0;border:1px solid color-mix(in srgb,var(--main) 50%,transparent);border-radius:5px;background:transparent;display:flex;align-items:center;justify-content:center}
 .fav{min-height:34px;font-size:1em!important;border-radius:5px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:.9em}
 .set{min-height:35px;border-bottom:1px solid color-mix(in srgb,var(--dim) 25%,transparent);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;font-size:.88em;text-align:left;flex-shrink:0}
-.set b{font-weight:700;color:var(--txt);font-size:1.05em}
-.set span{padding:3px 7px;border-radius:4px;font-size:.92em;font-weight:800;white-space:nowrap}
+.set b{flex:1 1 auto;min-width:0;font-weight:700;color:var(--txt);font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set span{flex:0 1 auto;max-width:58%;overflow:hidden;text-overflow:ellipsis;padding:3px 7px;border-radius:4px;font-size:.92em;font-weight:800;white-space:nowrap}
 #mapBox{flex:1;min-height:150px;border-radius:5px;overflow:hidden;background:#061226}
 #mapBox .leaflet-tile-pane{filter:var(--mapf)}
 .leaflet-container{font-family:Inter,system-ui,sans-serif;background:#061226}
@@ -285,13 +275,13 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.2.6';
+const VERSION = '1.2.7';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
 const PRESETS = Object.keys(ROOMS).map(N);
 const FONTS = [['teko', 'TEKO'], ['dseg7', '7 SEGMENT'], ['doto', 'DOTO'], ['dseg14', '14 SEGMENT'], ['oxanium', 'OXANIUM']];
-const THEMES = [['mavi'], ['baofeng'], ['renkli'], ['kenwood'], ['amber'], ['turuncu'], ['yesil'], ['retro'], ['kirmizi'], ['klasik']];
+const THEMES = [['mavi'], ['baofeng'], ['kenwood'], ['amber'], ['turuncu'], ['yesil'], ['retro'], ['kirmizi'], ['klasik']];
 const LIT = ['baofeng', 'kenwood'];
 const $ = (id) => document.getElementById(id);
 const setH = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
@@ -306,6 +296,7 @@ const S = Object.assign({
   name: '', slot: 'A', freqA: '44600600', freqB: '14550000', favs: ['44600600', '43350000', '14550000'],
   roger: true, vox: false, nr: true, bg: false, dw: false, bt: false, tot: 60, passes: {}, theme: 'mavi', menu: 'sekme', lang: 'auto', font: 'teko', step: 12.5, txp: 'hi', save: false, wn: 'w', abr: false, keyBeep: true
 }, LS('s') || {});
+if (!THEMES.some((x) => x[0] === S.theme)) S.theme = 'mavi';
 function save() { LS('s', S); }
 /* ---------- dil: sistem dili, yoksa İngilizce ---------- */
 const LANG_CODES = LANGS.map((l) => l[0]);
@@ -714,7 +705,7 @@ function render() {
     stt.textContent = st; stt.style.color = sc;
     const bd = el.querySelector('.chB'); bd.textContent = isAct && entering ? '' : (bandOf(fr) || t('private')); bd.style.color = 'var(--dim)';
     F.innerHTML = isAct && entering ? bigHTML(R.entry, (S.font || '').startsWith('dseg') ? '!' : '_') : bigHTML(N(fr), '0');
-    F.style.color = isAct || S.dw ? 'var(--main)' : 'var(--dim)'; F.style.textShadow = isAct ? '0 0 10px var(--glow)' : 'none';
+    F.style.color = isAct || S.dw ? 'var(--freq,var(--main))' : 'var(--dim)'; F.style.textShadow = isAct ? '0 0 10px var(--glow)' : 'none';
     Rr.textContent = isAct && entering ? t('searching') : roomOf(fr); Rr.style.color = isAct ? 'var(--txt)' : 'var(--dim)';
   });
   // harita modu kısa başlık

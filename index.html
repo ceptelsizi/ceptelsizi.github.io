@@ -35,12 +35,10 @@
 @font-face{font-family:'Teko';src:url('fonts/teko.woff2') format('woff2');font-weight:500}
 @font-face{font-family:'DSEG7';src:url('fonts/dseg7.woff2') format('woff2')}
 @font-face{font-family:'DSEG14';src:url('fonts/dseg14.woff2') format('woff2')}
-@font-face{font-family:'Doto';src:url('fonts/doto.woff2') format('woff2');font-weight:700}
 @font-face{font-family:'Oxanium';src:url('fonts/oxanium.woff2') format('woff2');font-weight:500}
 #lcd{--ff:'Teko',sans-serif;--fs:1.32;--fw:500}
 #lcd.f-dseg7{--ff:'DSEG7',monospace;--fs:.82;--fw:400}
 #lcd.f-dseg14{--ff:'DSEG14',monospace;--fs:.78;--fw:400}
-#lcd.f-doto{--ff:'Doto',monospace;--fs:1.1;--fw:700}
 #lcd.f-oxanium{--ff:'Oxanium',sans-serif;--fs:1;--fw:500}
 #lcd .fx{font-size:.46em;margin-left:.08em;letter-spacing:0;opacity:.92}
 #lcd .chF,#lcd #miniFreq{font-family:var(--ff)!important;font-weight:var(--fw)}
@@ -62,10 +60,11 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
  .body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:clamp(14px,2.6vw,36px);row-gap:clamp(6px,1.6vh,14px);padding:max(10px,env(safe-area-inset-top)) max(clamp(16px,3vw,40px),env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(clamp(16px,3vw,40px),env(safe-area-inset-left))}
  .top{grid-column:1;grid-row:1;padding:0 6px}
  .bezel{grid-column:1;grid-row:2/4;min-height:0}
- #ptt{grid-column:2;grid-row:1;height:clamp(44px,11vh,80px)}
+ #pttWell{grid-column:2;grid-row:1;height:clamp(48px,11.5vh,86px)}
+ #ptt{font-size:clamp(14px,min(2.4vw,5vh),26px)}
  .nav{grid-column:2;grid-row:2}
  .pad{grid-column:2;grid-row:3;min-height:0;padding:6px;gap:clamp(4px,1.1vh,10px)}
- .dpad{width:clamp(84px,min(17vw,26vh),190px)}
+ .nav{--dw:clamp(84px,min(17vw,26vh),190px)}
  .side button{height:clamp(34px,9.5vh,62px)}
  .key{min-height:0}
  .key b{font-size:clamp(16px,min(3vw,5.2vh),30px)}
@@ -177,12 +176,19 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 #status{border-radius:5px;padding:5px 8px;font-size:.95em;font-weight:800;letter-spacing:1px;text-align:center}
 
 /* ---------- bas-konuş ---------- */
-#ptt{height:clamp(52px,7.2vh,96px);flex-shrink:0;border:1px solid #5a2400;border-radius:22px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 6px rgba(0,0,0,.25),0 4px 0 #5e2700,0 8px 16px rgba(0,0,0,.55);color:#1a0b00;font-size:clamp(15px,4.4vw,30px);font-weight:800;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none}
-.nav{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,3vw,28px);padding:0 2px}
+#pttWell{height:clamp(58px,8vh,104px);flex-shrink:0;border-radius:22px;padding:5px;background:#0d0e10;box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.07)}
+#ptt{--rib:repeating-linear-gradient(90deg,rgba(0,0,0,.45) 0 2px,rgba(255,255,255,.05) 2px 3px,transparent 3px 7px);width:100%;height:100%;border:1px solid #08090a;border-radius:17px;background:var(--rib) left/16% 100% no-repeat,var(--rib) right/16% 100% no-repeat,radial-gradient(ellipse at 50% 20%,#4a4e56 0%,#2a2d33 70%,#212328 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 5px rgba(0,0,0,.5),0 4px 0 #060708,0 7px 12px rgba(0,0,0,.6);color:#ff9a3e;font-size:clamp(15px,4.4vw,30px);font-weight:800;letter-spacing:2px;text-shadow:0 -1px 0 #000;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none;position:relative;white-space:nowrap}
+#ptt:active,#ptt.tx{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 4px rgba(0,0,0,.5),0 1px 0 #060708,0 3px 6px rgba(0,0,0,.6);filter:none}
+#ptt.tx{color:#ff6a50}
+#pttLamp{flex-shrink:0;width:12px;height:12px;margin-right:4px;border-radius:50%;background:#5a1410;box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 0 0 2px #111}
+#ptt.tx #pttLamp{background:radial-gradient(circle at 40% 35%,#ffb4a8,#ff3b30 60%);box-shadow:0 0 0 2px #111,0 0 12px 3px rgba(255,59,48,.75)}
+.nav{--dw:clamp(92px,min(30vw,13.5vh),230px);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:0;padding:0 2px}
+.nav .side{filter:drop-shadow(0 3px 0 #08090a) drop-shadow(0 4px 4px rgba(0,0,0,.55))}
+.nav .side:first-child{margin-right:calc(var(--dw) * -.2)}.nav .side:last-child{margin-left:calc(var(--dw) * -.2)}
 .side{display:flex;flex-direction:column;gap:clamp(8px,1.1vh,16px);flex:1}
 .side button{height:clamp(42px,5.4vh,72px);display:flex;align-items:center;justify-content:center;color:#ffa04a;font-size:clamp(14px,3.6vw,20px);font-weight:800;letter-spacing:1px}
-.L{border-radius:22px 10px 10px 22px}.R{border-radius:10px 22px 22px 10px}
-.dpad{position:relative;width:clamp(92px,min(30vw,13.5vh),230px);aspect-ratio:1;flex-shrink:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4b4f57 0%,#2a2d33 62%,#1c1e22 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.6),0 0 0 3px #111214,0 0 0 4px #3a3d43,0 6px 12px rgba(0,0,0,.6)}
+.L,.R{border-radius:14px}.L{padding-right:calc(var(--dw) * .2)!important}.R{padding-left:calc(var(--dw) * .2)!important}
+.dpad{position:relative;z-index:1;width:var(--dw);aspect-ratio:1;flex-shrink:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4b4f57 0%,#2a2d33 62%,#1c1e22 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.6),0 0 0 3px #111214,0 0 0 4px #3a3d43,0 6px 12px rgba(0,0,0,.6)}
 .dpad button{position:absolute;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .ok{left:30%!important;top:30%!important;width:40%;height:40%;border:1px solid #0b0c0e!important;border-radius:50%!important;background:radial-gradient(circle at 45% 30%,#6a6f78 0%,#3a3d44 55%,#26282d 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #0a0b0d,0 0 0 4px rgba(0,0,0,.35);color:#eceef2;font-size:clamp(12px,3.2vw,22px);font-weight:800}
 
@@ -240,7 +246,7 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
    <div id="status"></div>
   </div></div>
 
-  <button id="ptt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a0b00" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="pttLabel"></span></button>
+  <div id="pttWell"><button id="ptt"><i id="pttLamp"></i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="pttLabel"></span></button></div>
 
   <div class="nav">
    <div class="side"><button class="rubber L" data-a="menu" data-i="menu"></button><button class="rubber L" data-a="ok2" aria-label="OK"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5fd35a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
@@ -275,12 +281,12 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.2.7';
+const VERSION = '1.2.8';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
 const PRESETS = Object.keys(ROOMS).map(N);
-const FONTS = [['teko', 'TEKO'], ['dseg7', '7 SEGMENT'], ['doto', 'DOTO'], ['dseg14', '14 SEGMENT'], ['oxanium', 'OXANIUM']];
+const FONTS = [['teko', 'TEKO'], ['dseg7', '7 SEGMENT'], ['dseg14', '14 SEGMENT'], ['oxanium', 'OXANIUM']];
 const THEMES = [['mavi'], ['baofeng'], ['kenwood'], ['amber'], ['turuncu'], ['yesil'], ['retro'], ['kirmizi'], ['klasik']];
 const LIT = ['baofeng', 'kenwood'];
 const $ = (id) => document.getElementById(id);
@@ -297,6 +303,7 @@ const S = Object.assign({
   roger: true, vox: false, nr: true, bg: false, dw: false, bt: false, tot: 60, passes: {}, theme: 'mavi', menu: 'sekme', lang: 'auto', font: 'teko', step: 12.5, txp: 'hi', save: false, wn: 'w', abr: false, keyBeep: true
 }, LS('s') || {});
 if (!THEMES.some((x) => x[0] === S.theme)) S.theme = 'mavi';
+if (!FONTS.some((x) => x[0] === S.font)) S.font = 'teko';
 function save() { LS('s', S); }
 /* ---------- dil: sistem dili, yoksa İngilizce ---------- */
 const LANG_CODES = LANGS.map((l) => l[0]);
@@ -752,7 +759,7 @@ function render() {
   else if (S.vox && R.conn) { st = t('st_vox'); }
   $('status').textContent = st; $('status').style.background = sb; $('status').style.color = sf;
   // bas-konuş (düz turuncu)
-  $('ptt').style.background = R.tx ? 'linear-gradient(180deg,#ff5a3c,#d63a1e)' : 'linear-gradient(180deg,#ffa24a,#ff7a1a)';
+  $('ptt').classList.toggle('tx', !!R.tx);
   $('pttLabel').textContent = R.tx ? (R.privateTo ? t('ptt_priv') : t('ptt_tx')) : S.vox ? t('ptt_vox') : t('ptt');
 
 }
@@ -973,6 +980,31 @@ document.addEventListener('click', (e) => {
   if (b.dataset.d) { if (R.locked) { flash(t('f_locked')); return; } if (R.entry.length < 8) { R.entry += b.dataset.d; R.scan = false; } render(); return; }
   if (b.dataset.a) act(b.dataset.a, b.dataset.v);
 });
+// yan tuşlar: köşeler eşit, iç kenar yön tuşunu saran kavis
+function shapeSides() {
+  const d = document.querySelector('.dpad'); if (!d) return;
+  const dr = d.getBoundingClientRect(), R0 = dr.width / 2 + 8, k = 10;
+  const ccx = dr.left + dr.width / 2, ccy = dr.top + dr.height / 2;
+  document.querySelectorAll('.nav .side button').forEach((b) => {
+    const r = b.getBoundingClientRect(), w = r.width, h = r.height, rr = Math.min(14, h * .3), pts = [];
+    const cx = ccx - r.left, cy = ccy - r.top;
+    const corner = (x, y, a0) => { for (let i = 0; i <= 8; i++) { const a = a0 + i * Math.PI / 16; pts.push([x + rr * Math.cos(a), y + rr * Math.sin(a)]); } };
+    const edge = (x1, y1, x2, y2) => { for (let i = 1; i < 24; i++) pts.push([x1 + (x2 - x1) * i / 24, y1 + (y2 - y1) * i / 24]); };
+    corner(rr, rr, Math.PI); edge(rr, 0, w - rr, 0);
+    corner(w - rr, rr, -Math.PI / 2); edge(w, rr, w, h - rr);
+    corner(w - rr, h - rr, 0); edge(w - rr, h, rr, h);
+    corner(rr, h - rr, Math.PI / 2); edge(0, h - rr, 0, rr);
+    const poly = pts.map(([x, y]) => {
+      const dx = x - cx, dy = y - cy, dd = Math.hypot(dx, dy) || 1;
+      const nd = (dd + R0 + Math.sqrt((dd - R0) * (dd - R0) + k * k)) / 2; // yumuşak birleşim
+      return (cx + dx / dd * nd).toFixed(1) + 'px ' + (cy + dy / dd * nd).toFixed(1) + 'px';
+    });
+    b.style.clipPath = 'polygon(' + poly.join(',') + ')';
+  });
+}
+addEventListener('resize', () => setTimeout(shapeSides, 60));
+if (window.ResizeObserver) new ResizeObserver(() => shapeSides()).observe(document.querySelector('.nav'));
+setTimeout(shapeSides, 300);
 const ptt = $('ptt');
 ptt.addEventListener('pointerdown', (e) => { e.preventDefault(); R.pttHeld = true; tap(2); try { ptt.setPointerCapture(e.pointerId); } catch (x) {} ac(); startTx('ptt'); });
 const pttUp = () => { if (R.pttHeld) tap(1); R.pttHeld = false; if (R.tx && R.txBy === 'ptt') stopTx(); };

@@ -184,7 +184,7 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 /* ---------- bas-konuş ---------- */
 #pttWell{height:clamp(58px,8vh,104px);flex-shrink:0;border-radius:22px;padding:5px 5px 9px;background:linear-gradient(180deg,rgba(255,138,42,.62) 0%,rgba(214,100,20,.5) 100%),#141518;box-shadow:inset 0 1px 0 rgba(255,210,160,.35),inset 0 -2px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.55)}
 #ptt{--rib:repeating-linear-gradient(90deg,rgba(0,0,0,.45) 0 2px,rgba(255,255,255,.05) 2px 3px,transparent 3px 7px);width:100%;height:100%;border:1px solid #08090a;border-radius:17px;background:var(--rib) left/16% 100% no-repeat,var(--rib) right/16% 100% no-repeat,radial-gradient(ellipse at 50% 20%,#4a4e56 0%,#2a2d33 70%,#212328 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 5px rgba(0,0,0,.5),0 3px 0 #060708,0 4px 5px rgba(0,0,0,.45);color:#ff9a3e;font-size:clamp(15px,4.4vw,30px);font-weight:800;letter-spacing:2px;text-shadow:0 -1px 0 #000;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none;position:relative;white-space:nowrap}
-#ptt:active,#ptt.tx{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 4px rgba(0,0,0,.5),0 1px 0 #060708,0 3px 6px rgba(0,0,0,.6);filter:none}
+#ptt:active,#ptt.tx{transform:none;filter:none;background:var(--rib) left/16% 100% no-repeat,var(--rib) right/16% 100% no-repeat,radial-gradient(ellipse at 50% 70%,#34373e 0%,#222429 65%,#1a1c20 100%);box-shadow:inset 0 4px 8px rgba(0,0,0,.8),inset 0 1px 2px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.08),0 1px 0 rgba(255,255,255,.04)}
 #ptt.tx{color:#ff6a50}
 #pttLamp{flex-shrink:0;width:12px;height:12px;margin-right:4px;border-radius:50%;background:#5a1410;box-shadow:inset 0 1px 2px rgba(0,0,0,.8),0 0 0 2px #111}
 #ptt.tx #pttLamp{background:radial-gradient(circle at 40% 35%,#ffb4a8,#ff3b30 60%);box-shadow:0 0 0 2px #111,0 0 12px 3px rgba(255,59,48,.75)}
@@ -287,7 +287,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.3.3';
+const VERSION = '1.3.4';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25

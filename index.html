@@ -162,6 +162,11 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 .set{min-height:35px;border-bottom:1px solid color-mix(in srgb,var(--dim) 25%,transparent);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;font-size:.88em;text-align:left;flex-shrink:0}
 .set b{flex:1 1 auto;min-width:0;font-weight:700;color:var(--txt);font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .set span{flex:0 1 auto;max-width:58%;overflow:hidden;text-overflow:ellipsis;padding:3px 7px;border-radius:4px;font-size:.92em;font-weight:800;white-space:nowrap}
+#sec-harita{padding:0!important;gap:0!important}
+#mapWrap{position:relative;flex:1;min-height:120px;border-radius:6px;overflow:hidden}
+#mapWrap #mapBox{position:absolute;inset:0;min-height:0}
+#mapTg{position:absolute;top:6px;right:6px;z-index:1001;width:34px;height:34px;border-radius:7px;background:rgba(6,18,38,.86);border:1.5px solid var(--main);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#mapPanel{position:absolute;top:46px;left:6px;right:6px;z-index:1000;display:none;flex-direction:column;gap:5px;padding:6px;border-radius:7px;background:rgba(6,18,38,.9);box-shadow:0 2px 8px rgba(0,0,0,.55);max-height:calc(100% - 52px);overflow-y:auto}
 #mapBox{flex:1;min-height:110px;border-radius:5px;overflow:hidden;background:#061226}
 #mapBox .leaflet-tile-pane{filter:var(--mapf)}
 .leaflet-container{font-family:Inter,system-ui,sans-serif;background:#061226}
@@ -238,7 +243,7 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
      <div class="sec" id="sec-oda"><div class="secHead" data-i="h_oda"></div><div id="c-oda" style="display:flex;flex-direction:column;gap:5px"></div></div>
      <div class="sec" id="sec-gecmis"><div class="secHead" data-i="h_gecmis"></div><div id="c-gecmis" style="display:flex;flex-direction:column;gap:5px"></div></div>
      <div class="sec" id="sec-kayit"><div class="secHead" data-i="h_kayit"></div><div id="c-kayit" style="display:flex;flex-direction:column;gap:5px"></div></div>
-     <div class="sec" id="sec-harita"><div class="secHead" data-i="h_harita"></div><div id="mapCtl"></div><div id="mapBox"></div><div id="mapList"></div></div>
+     <div class="sec" id="sec-harita"><div id="mapWrap"><div id="mapBox"></div><button id="mapTg" data-a="maptg" aria-label="Konum ayarları"></button><div id="mapPanel"><div id="mapCtl"></div><div id="mapList"></div></div></div></div>
      <div class="sec" id="sec-ayar"><div class="secHead" data-i="h_ayar"></div><div id="c-ayar" style="display:flex;flex-direction:column"></div></div>
     </div>
     <div id="drum"></div>
@@ -281,7 +286,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -658,6 +663,10 @@ function mapDraw(f, mem) {
   const lc = S.loc || 'on', lb = (v, l) => '<button class="mini" data-a="setloc" data-v="' + v + '" style="flex:1 1 auto;min-width:0;min-height:28px;padding:0 2px;font-size:.72em;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--main);' + (lc === v ? 'background:var(--main);color:var(--onmain)' : 'color:var(--main)') + '">' + l + '</button>';
   setH($('mapCtl'), '<div style="display:flex;align-items:center;gap:4px"><svg width="14" height="18" viewBox="0 0 14 18" aria-label="' + t('loc_lbl') + '" style="flex-shrink:0;color:var(--acc)"><path d="M7 17s6-6 6-10A6 6 0 0 0 1 7c0 4 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>' + lb('on', t('on')) + lb('eco', t('v_eco')) + lb('off', t('off')) + '<button class="mini" data-a="mapfit" aria-label="' + t('center') + '" style="flex-shrink:0;width:30px;min-height:28px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--main);color:var(--main)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="4.5"/><circle cx="8" cy="8" r="1" fill="currentColor"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg></button></div>');
   setH($('mapList'), list);
+  $('mapPanel').style.display = R.mapPanel ? 'flex' : 'none';
+  const tc = lc === 'off' ? REDL : lc === 'eco' ? 'var(--acc)' : 'var(--main)';
+  setH($('mapTg'), R.mapPanel ? '<svg width="16" height="16" viewBox="0 0 16 16" stroke="' + tc + '" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>' : '<svg width="16" height="20" viewBox="0 0 14 18" style="color:' + tc + '"><path d="M7 17s6-6 6-10A6 6 0 0 0 1 7c0 4 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>');
+  $('mapTg').style.borderColor = tc;
   if (!mapFitted && pts.length) { if (pts.length === 1) MAP.setView(pts[0], 15); else MAP.fitBounds(pts, { padding: [30, 30], maxZoom: 16 }); mapFitted = true; }
 }
 
@@ -893,6 +902,7 @@ function act(a, v) {
     case 'menu': setTab(TABS[(TABS.findIndex((t) => t[0] === R.tab) + 1) % TABS.length][0]); return;
     case 'tab': setTab(v); return;
     case 'mapfit': mapFitted = false; break;
+    case 'maptg': R.mapPanel = !R.mapPanel; break;
     case 'ok': case 'ok2':
       if (R.entry.length === 6 || R.entry.length === 8) join(N(R.entry));
       else if (R.entry.length) flash(t('f_6'));

@@ -4,7 +4,7 @@ window.I18N = {
 tr: {
 tab_oda:'ODA',tab_gecmis:'GEÇMİŞ',tab_kayit:'KAYIT',tab_harita:'HARİTA',tab_ayar:'AYAR',
 h_oda:'ODADAKİLER',h_gecmis:'GEÇMİŞ',h_kayit:'KAYITLI FREKANSLAR',h_harita:'HARİTA',h_ayar:'AYARLAR',
-th_mavi:'MAVİ',th_amber:'AMBER',th_yesil:'YEŞİL',th_kirmizi:'KIRMIZI',th_klasik:'KLASİK',
+th_mavi:'MAVİ',th_amber:'AMBER',th_yesil:'YEŞİL',th_kirmizi:'KIRMIZI',th_klasik:'KLASİK',th_baofeng:'IŞIKLI TURUNCU',th_renkli:'RENKLİ EKRAN',th_kenwood:'IŞIKLI YEŞİL',
 r1:'Genel Sohbet',r2:'Yol Ekibi',r3:'Acil Çağrı',r4:'Gece Sürüşü',r5:'Kamp Ekibi',room:'Oda {0}',
 menu:'MENÜ',exit:'ÇIK',scan:'TARA',stop:'DUR',save:'KAYDET',seenMap:'GÖRDÜM · HARİTADA AÇ',
 micPerm:'MİKROFON İZNİ GEREKLİ',joinFirst:'ÖNCE ODAYA GİR',adminMutedYou:'YÖNETİCİ SENİ SUSTURDU',totCut:'SÜRE DOLDU · YAYIN KESİLDİ',bannedRetry:'BU ODADAN ÇIKARILDIN · SONRA DENE',sosCancelBy:'{0} SOS İPTAL ETTİ',kickedYou:'YÖNETİCİ SENİ ODADAN ÇIKARDI',unmutedYou:'SUSTURMA KALDIRILDI',
@@ -24,7 +24,7 @@ f_locked:'TUŞLAR KİLİTLİ',f_lockOn:'TUŞLAR KİLİTLENDİ',f_lockOff:'KİLİ
 en: {
 tab_oda:'ROOM',tab_gecmis:'HISTORY',tab_kayit:'SAVED',tab_harita:'MAP',tab_ayar:'SETUP',
 h_oda:'IN THIS ROOM',h_gecmis:'HISTORY',h_kayit:'SAVED FREQUENCIES',h_harita:'MAP',h_ayar:'SETTINGS',
-th_mavi:'BLUE',th_amber:'AMBER',th_yesil:'GREEN',th_kirmizi:'RED',th_klasik:'CLASSIC',
+th_mavi:'BLUE',th_amber:'AMBER',th_yesil:'GREEN',th_kirmizi:'RED',th_klasik:'CLASSIC',th_baofeng:'BACKLIT ORANGE',th_renkli:'COLOR SCREEN',th_kenwood:'BACKLIT GREEN',
 r1:'General Chat',r2:'Road Team',r3:'Emergency',r4:'Night Ride',r5:'Camp Team',room:'Room {0}',
 menu:'MENU',exit:'EXIT',scan:'SCAN',stop:'STOP',save:'SAVE',seenMap:'GOT IT · OPEN MAP',
 micPerm:'MICROPHONE PERMISSION NEEDED',joinFirst:'JOIN A ROOM FIRST',adminMutedYou:'THE ADMIN MUTED YOU',totCut:'TIME LIMIT · TRANSMISSION CUT',bannedRetry:'YOU WERE REMOVED · TRY LATER',sosCancelBy:'{0} CANCELLED SOS',kickedYou:'THE ADMIN REMOVED YOU',unmutedYou:'YOU ARE UNMUTED',
@@ -44,7 +44,7 @@ f_locked:'KEYS LOCKED',f_lockOn:'KEYS LOCKED',f_lockOff:'KEYS UNLOCKED',f_sosOff
 de: {
 tab_oda:'RAUM',tab_gecmis:'VERLAUF',tab_kayit:'LISTE',tab_harita:'KARTE',tab_ayar:'SETUP',
 h_oda:'IM RAUM',h_gecmis:'VERLAUF',h_kayit:'GESPEICHERTE FREQUENZEN',h_harita:'KARTE',h_ayar:'EINSTELLUNGEN',
-th_mavi:'BLAU',th_amber:'BERNSTEIN',th_yesil:'GRÜN',th_kirmizi:'ROT',th_klasik:'KLASSISCH',
+th_mavi:'BLAU',th_amber:'BERNSTEIN',th_yesil:'GRÜN',th_kirmizi:'ROT',th_klasik:'KLASSISCH',th_baofeng:'ORANGE BELEUCHTET',th_renkli:'FARBDISPLAY',th_kenwood:'GRÜN BELEUCHTET',
 r1:'Allgemein',r2:'Straßenteam',r3:'Notruf',r4:'Nachtfahrt',r5:'Campingteam',room:'Raum {0}',
 menu:'MENÜ',exit:'ZURÜCK',scan:'SUCHE',stop:'STOPP',save:'SPEICHERN',seenMap:'OK · KARTE ÖFFNEN',
 micPerm:'MIKROFONZUGRIFF NÖTIG',joinFirst:'ERST EINEM RAUM BEITRETEN',adminMutedYou:'DER ADMIN HAT DICH STUMM GESCHALTET',totCut:'ZEITLIMIT · SENDUNG BEENDET',bannedRetry:'DU WURDEST ENTFERNT · SPÄTER VERSUCHEN',sosCancelBy:'{0} HAT SOS BEENDET',kickedYou:'DER ADMIN HAT DICH ENTFERNT',unmutedYou:'STUMMSCHALTUNG AUFGEHOBEN',
@@ -64,7 +64,7 @@ f_locked:'TASTEN GESPERRT',f_lockOn:'TASTEN GESPERRT',f_lockOff:'TASTEN ENTSPERR
 fr: {
 tab_oda:'SALON',tab_gecmis:'HISTO',tab_kayit:'FAVORIS',tab_harita:'CARTE',tab_ayar:'RÉGL.',
 h_oda:'DANS LE SALON',h_gecmis:'HISTORIQUE',h_kayit:'FRÉQUENCES ENREGISTRÉES',h_harita:'CARTE',h_ayar:'RÉGLAGES',
-th_mavi:'BLEU',th_amber:'AMBRE',th_yesil:'VERT',th_kirmizi:'ROUGE',th_klasik:'CLASSIQUE',
+th_mavi:'BLEU',th_amber:'AMBRE',th_yesil:'VERT',th_kirmizi:'ROUGE',th_klasik:'CLASSIQUE',th_baofeng:'ORANGE RÉTROÉCLAIRÉ',th_renkli:'ÉCRAN COULEUR',th_kenwood:'VERT RÉTROÉCLAIRÉ',
 r1:'Discussion',r2:'Équipe route',r3:'Urgence',r4:'Balade de nuit',r5:'Équipe camping',room:'Salon {0}',
 menu:'MENU',exit:'RETOUR',scan:'SCAN',stop:'STOP',save:'ENREG.',seenMap:'VU · OUVRIR LA CARTE',
 micPerm:'AUTORISATION MICRO REQUISE',joinFirst:'REJOIGNEZ D’ABORD UN SALON',adminMutedYou:'L’ADMIN VOUS A COUPÉ',totCut:'TEMPS ÉCOULÉ · ÉMISSION COUPÉE',bannedRetry:'VOUS AVEZ ÉTÉ EXCLU · RÉESSAYEZ PLUS TARD',sosCancelBy:'{0} A ANNULÉ LE SOS',kickedYou:'L’ADMIN VOUS A EXCLU',unmutedYou:'SON RÉTABLI',
@@ -84,7 +84,7 @@ f_locked:'TOUCHES VERROUILLÉES',f_lockOn:'TOUCHES VERROUILLÉES',f_lockOff:'TOU
 es: {
 tab_oda:'SALA',tab_gecmis:'HISTORIAL',tab_kayit:'GUARDADOS',tab_harita:'MAPA',tab_ayar:'AJUSTES',
 h_oda:'EN LA SALA',h_gecmis:'HISTORIAL',h_kayit:'FRECUENCIAS GUARDADAS',h_harita:'MAPA',h_ayar:'AJUSTES',
-th_mavi:'AZUL',th_amber:'ÁMBAR',th_yesil:'VERDE',th_kirmizi:'ROJO',th_klasik:'CLÁSICO',
+th_mavi:'AZUL',th_amber:'ÁMBAR',th_yesil:'VERDE',th_kirmizi:'ROJO',th_klasik:'CLÁSICO',th_baofeng:'NARANJA ILUMINADO',th_renkli:'PANTALLA COLOR',th_kenwood:'VERDE ILUMINADO',
 r1:'Charla general',r2:'Equipo de ruta',r3:'Emergencia',r4:'Ruta nocturna',r5:'Equipo de campamento',room:'Sala {0}',
 menu:'MENÚ',exit:'SALIR',scan:'BUSCAR',stop:'PARAR',save:'GUARDAR',seenMap:'VISTO · ABRIR MAPA',
 micPerm:'SE NECESITA PERMISO DE MICRÓFONO',joinFirst:'PRIMERO ENTRA EN UNA SALA',adminMutedYou:'EL ADMIN TE SILENCIÓ',totCut:'TIEMPO AGOTADO · TRANSMISIÓN CORTADA',bannedRetry:'TE EXPULSARON · INTÉNTALO MÁS TARDE',sosCancelBy:'{0} CANCELÓ EL SOS',kickedYou:'EL ADMIN TE EXPULSÓ',unmutedYou:'YA NO ESTÁS SILENCIADO',
@@ -104,7 +104,7 @@ f_locked:'TECLAS BLOQUEADAS',f_lockOn:'TECLAS BLOQUEADAS',f_lockOff:'TECLAS DESB
 ru: {
 tab_oda:'КОМНАТА',tab_gecmis:'ИСТОРИЯ',tab_kayit:'ИЗБРАН.',tab_harita:'КАРТА',tab_ayar:'НАСТР.',
 h_oda:'В КОМНАТЕ',h_gecmis:'ИСТОРИЯ',h_kayit:'СОХРАНЁННЫЕ ЧАСТОТЫ',h_harita:'КАРТА',h_ayar:'НАСТРОЙКИ',
-th_mavi:'СИНИЙ',th_amber:'ЯНТАРНЫЙ',th_yesil:'ЗЕЛЁНЫЙ',th_kirmizi:'КРАСНЫЙ',th_klasik:'КЛАССИКА',
+th_mavi:'СИНИЙ',th_amber:'ЯНТАРНЫЙ',th_yesil:'ЗЕЛЁНЫЙ',th_kirmizi:'КРАСНЫЙ',th_klasik:'КЛАССИКА',th_baofeng:'ОРАНЖЕВАЯ ПОДСВЕТКА',th_renkli:'ЦВЕТНОЙ ЭКРАН',th_kenwood:'ЗЕЛЁНАЯ ПОДСВЕТКА',
 r1:'Общий чат',r2:'Дорожная группа',r3:'Экстренный',r4:'Ночная поездка',r5:'Лагерь',room:'Комната {0}',
 menu:'МЕНЮ',exit:'ВЫХОД',scan:'СКАН',stop:'СТОП',save:'СОХР.',seenMap:'ПОНЯЛ · ОТКРЫТЬ КАРТУ',
 micPerm:'НУЖЕН ДОСТУП К МИКРОФОНУ',joinFirst:'СНАЧАЛА ВОЙДИТЕ В КОМНАТУ',adminMutedYou:'АДМИН ВАС ЗАГЛУШИЛ',totCut:'ВРЕМЯ ВЫШЛО · ПЕРЕДАЧА ПРЕРВАНА',bannedRetry:'ВАС УДАЛИЛИ · ПОПРОБУЙТЕ ПОЗЖЕ',sosCancelBy:'{0} ОТМЕНИЛ SOS',kickedYou:'АДМИН УДАЛИЛ ВАС',unmutedYou:'ЗВУК ВКЛЮЧЁН',
@@ -124,7 +124,7 @@ f_locked:'КНОПКИ ЗАБЛОКИРОВАНЫ',f_lockOn:'КНОПКИ ЗАБ
 pt: {
 tab_oda:'SALA',tab_gecmis:'HISTÓRICO',tab_kayit:'SALVOS',tab_harita:'MAPA',tab_ayar:'AJUSTES',
 h_oda:'NA SALA',h_gecmis:'HISTÓRICO',h_kayit:'FREQUÊNCIAS SALVAS',h_harita:'MAPA',h_ayar:'AJUSTES',
-th_mavi:'AZUL',th_amber:'ÂMBAR',th_yesil:'VERDE',th_kirmizi:'VERMELHO',th_klasik:'CLÁSSICO',
+th_mavi:'AZUL',th_amber:'ÂMBAR',th_yesil:'VERDE',th_kirmizi:'VERMELHO',th_klasik:'CLÁSSICO',th_baofeng:'LARANJA ILUMINADO',th_renkli:'TELA COLORIDA',th_kenwood:'VERDE ILUMINADO',
 r1:'Conversa geral',r2:'Equipe de estrada',r3:'Emergência',r4:'Passeio noturno',r5:'Equipe de camping',room:'Sala {0}',
 menu:'MENU',exit:'SAIR',scan:'BUSCAR',stop:'PARAR',save:'SALVAR',seenMap:'VI · ABRIR MAPA',
 micPerm:'PERMISSÃO DE MICROFONE NECESSÁRIA',joinFirst:'ENTRE EM UMA SALA PRIMEIRO',adminMutedYou:'O ADMIN SILENCIOU VOCÊ',totCut:'TEMPO ESGOTADO · TRANSMISSÃO CORTADA',bannedRetry:'VOCÊ FOI REMOVIDO · TENTE MAIS TARDE',sosCancelBy:'{0} CANCELOU O SOS',kickedYou:'O ADMIN REMOVEU VOCÊ',unmutedYou:'SILÊNCIO REMOVIDO',
@@ -144,7 +144,7 @@ f_locked:'TECLAS BLOQUEADAS',f_lockOn:'TECLAS BLOQUEADAS',f_lockOff:'TECLAS DESB
 ar: {
 tab_oda:'الغرفة',tab_gecmis:'السجل',tab_kayit:'المحفوظة',tab_harita:'الخريطة',tab_ayar:'الإعدادات',
 h_oda:'في الغرفة',h_gecmis:'السجل',h_kayit:'الترددات المحفوظة',h_harita:'الخريطة',h_ayar:'الإعدادات',
-th_mavi:'أزرق',th_amber:'كهرماني',th_yesil:'أخضر',th_kirmizi:'أحمر',th_klasik:'كلاسيكي',
+th_mavi:'أزرق',th_amber:'كهرماني',th_yesil:'أخضر',th_kirmizi:'أحمر',th_klasik:'كلاسيكي',th_baofeng:'برتقالي مضاء',th_renkli:'شاشة ملونة',th_kenwood:'أخضر مضاء',
 r1:'دردشة عامة',r2:'فريق الطريق',r3:'طوارئ',r4:'رحلة ليلية',r5:'فريق التخييم',room:'غرفة {0}',
 menu:'القائمة',exit:'خروج',scan:'مسح',stop:'إيقاف',save:'حفظ',seenMap:'تم · افتح الخريطة',
 micPerm:'يلزم إذن الميكروفون',joinFirst:'ادخل غرفة أولاً',adminMutedYou:'المشرف كتم صوتك',totCut:'انتهى الوقت · قُطع البث',bannedRetry:'تمت إزالتك · حاول لاحقاً',sosCancelBy:'{0} ألغى نداء الاستغاثة',kickedYou:'المشرف أزالك من الغرفة',unmutedYou:'أُلغي الكتم',
@@ -164,7 +164,7 @@ f_locked:'المفاتيح مقفلة',f_lockOn:'تم قفل المفاتيح',f
 zh: {
 tab_oda:'房间',tab_gecmis:'记录',tab_kayit:'收藏',tab_harita:'地图',tab_ayar:'设置',
 h_oda:'房间成员',h_gecmis:'通话记录',h_kayit:'收藏的频率',h_harita:'地图',h_ayar:'设置',
-th_mavi:'蓝色',th_amber:'琥珀',th_yesil:'绿色',th_kirmizi:'红色',th_klasik:'经典',
+th_mavi:'蓝色',th_amber:'琥珀',th_yesil:'绿色',th_kirmizi:'红色',th_klasik:'经典',th_baofeng:'橙色背光',th_renkli:'彩色屏幕',th_kenwood:'绿色背光',
 r1:'综合聊天',r2:'路队',r3:'紧急呼叫',r4:'夜骑',r5:'露营队',room:'房间 {0}',
 menu:'菜单',exit:'返回',scan:'扫描',stop:'停止',save:'收藏',seenMap:'知道了 · 打开地图',
 micPerm:'需要麦克风权限',joinFirst:'请先进入房间',adminMutedYou:'管理员已将你禁言',totCut:'超时 · 发射已切断',bannedRetry:'你已被移出 · 请稍后再试',sosCancelBy:'{0} 已取消 SOS',kickedYou:'管理员已将你移出',unmutedYou:'已解除禁言',
@@ -184,7 +184,7 @@ f_locked:'按键已锁定',f_lockOn:'按键已锁定',f_lockOff:'按键已解锁
 hi: {
 tab_oda:'कमरा',tab_gecmis:'इतिहास',tab_kayit:'सहेजे',tab_harita:'नक्शा',tab_ayar:'सेटिंग',
 h_oda:'कमरे में',h_gecmis:'इतिहास',h_kayit:'सहेजी गई फ़्रीक्वेंसी',h_harita:'नक्शा',h_ayar:'सेटिंग्स',
-th_mavi:'नीला',th_amber:'एम्बर',th_yesil:'हरा',th_kirmizi:'लाल',th_klasik:'क्लासिक',
+th_mavi:'नीला',th_amber:'एम्बर',th_yesil:'हरा',th_kirmizi:'लाल',th_klasik:'क्लासिक',th_baofeng:'नारंगी बैकलाइट',th_renkli:'रंगीन स्क्रीन',th_kenwood:'हरी बैकलाइट',
 r1:'सामान्य बातचीत',r2:'सड़क टीम',r3:'आपातकाल',r4:'रात की सवारी',r5:'कैंप टीम',room:'कमरा {0}',
 menu:'मेनू',exit:'वापस',scan:'स्कैन',stop:'रोकें',save:'सहेजें',seenMap:'देखा · नक्शा खोलें',
 micPerm:'माइक्रोफ़ोन अनुमति चाहिए',joinFirst:'पहले किसी कमरे में जाएँ',adminMutedYou:'एडमिन ने आपको म्यूट किया',totCut:'समय खत्म · प्रसारण बंद',bannedRetry:'आपको हटाया गया · बाद में कोशिश करें',sosCancelBy:'{0} ने SOS रद्द किया',kickedYou:'एडमिन ने आपको हटा दिया',unmutedYou:'म्यूट हटाया गया',

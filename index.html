@@ -94,6 +94,40 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 #lcd.t-retro,#lcd.t-kirmizi,#lcd.t-turuncu{text-shadow:0 0 2px var(--glow)}
 #lcd.t-retro .chF,#lcd.t-kirmizi .chF,#lcd.t-turuncu .chF{text-shadow:0 0 10px var(--glow)!important}
 #lcd.t-retro .glare,#lcd.t-kirmizi .glare,#lcd.t-turuncu .glare{opacity:.35}
+/* ---------- ışıklı LCD temaları (gerçek telsiz ekranı) ---------- */
+#lcd .chF{position:relative}
+#lcd .gh{display:none}
+#lcd .chF .gh{display:none;position:absolute;left:0;top:0;opacity:.09;pointer-events:none}
+#lcd .chF .rv{position:relative}
+#lcd.f-dseg7 .chF .gh,#lcd.f-dseg14 .chF .gh{display:inline}
+#lcd.t-baofeng{--bg1:#ffc66e;--bg2:#e98f22;--main:#2b1604;--acc:#2b1604;--txt:#2b1604;--dim:#6e4210;--ok:#2b1604;--soft:#4a2a08;--onmain:#ffc066;--glow:transparent;--panel:rgba(90,45,0,.07);--mapf:sepia(1) saturate(1.8) hue-rotate(-15deg) brightness(1.02);
+ background:radial-gradient(ellipse at 50% 40%,#ffc66e 0%,#f7a43c 55%,#d97f1c 100%);box-shadow:inset 0 0 0 2px #000,inset 0 0 24px rgba(90,40,0,.55)}
+#lcd.t-kenwood{--bg1:#b9f27a;--bg2:#6fb436;--main:#12260a;--acc:#12260a;--txt:#12260a;--dim:#2f5a17;--ok:#12260a;--soft:#1f3d10;--onmain:#a6e866;--glow:transparent;--panel:rgba(20,60,0,.07);--mapf:sepia(1) saturate(2) hue-rotate(50deg) brightness(1.02);
+ background:radial-gradient(ellipse at 50% 40%,#b9f27a 0%,#8fd64f 55%,#5fa82c 100%);box-shadow:inset 0 0 0 2px #000,inset 0 0 24px rgba(20,60,0,.5)}
+#lcd.lit{text-shadow:none}
+#lcd.lit .glare{background:linear-gradient(165deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,0) 45%);height:55%}
+#lcd.lit .ch{background:transparent;border:1.5px solid transparent}
+#lcd.lit .ch.on{background:transparent;border-color:var(--main);box-shadow:none}
+#lcd.lit .chF{text-shadow:none!important}
+#lcd.lit #tabs button{border-color:var(--main)}
+#lcd.lit #c-ayar{counter-reset:mn}
+#lcd.lit .set{border-bottom:1px solid rgba(0,0,0,.15)}
+#lcd.lit .set b::before{counter-increment:mn;content:counter(mn,decimal-leading-zero);font-family:'DSEG7',monospace;font-weight:400;font-size:.9em;margin-right:.7em;opacity:.85}
+#lcd.lit .set span{background:transparent!important;color:var(--txt)!important;border:1.5px solid var(--txt);border-radius:2px}
+#lcd.lit .set span.on{background:var(--txt)!important;color:var(--onmain)!important}
+#lcd.lit .set:active{background:var(--txt);filter:none;transform:none}
+#lcd.lit .set:active b,#lcd.lit .set:active span{color:var(--onmain)!important;border-color:var(--onmain)}
+#lcd.t-renkli{--bg1:#0b1830;--bg2:#06101f;--main:#f1f5fb;--acc:#22c55e;--txt:#e8eef7;--dim:#7c8ba3;--ok:#4ade80;--soft:#a3b3c9;--onmain:#052e14;--glow:rgba(255,255,255,.18);--panel:rgba(255,255,255,.03);--tab:#22c55e;--ontab:#052e14;--mapf:none}
+#lcd.t-renkli .ch{background:rgba(255,255,255,.03);border-color:#2b3a52}
+#lcd.t-renkli .ch.on{border:2px solid #22c55e;background:#0d1d17;box-shadow:none}
+#lcd.t-renkli #c-ayar{counter-reset:mn;gap:3px}
+#lcd.t-renkli .set{border:0;border-radius:5px;background:#0f1a2c;padding:0 8px}
+#lcd.t-renkli .set b::before{counter-increment:mn;content:counter(mn,decimal-leading-zero);font-size:.85em;margin-right:.7em;color:#64748b}
+#lcd.t-renkli .set span{background:transparent!important;color:#93c5fd!important}
+#lcd.t-renkli .set span.on{color:#4ade80!important}
+#lcd.t-renkli .set:nth-child(4n+2) span.on{color:#fbbf24!important}
+#lcd.t-renkli .set:nth-child(4n+3) span.on{color:#f87171!important}
+#lcd.t-renkli .set:active{box-shadow:inset 0 0 0 1.5px #22c55e;background:#0d1d17;transform:none}
 .glare{position:absolute;left:0;top:0;right:0;height:40%;background:linear-gradient(170deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 60%,transparent 61%);pointer-events:none;z-index:2}
 .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .chip{padding:0 4px;border-radius:3px}
@@ -251,13 +285,14 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.2.5';
+const VERSION = '1.2.6';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
 const PRESETS = Object.keys(ROOMS).map(N);
 const FONTS = [['teko', 'TEKO'], ['dseg7', '7 SEGMENT'], ['doto', 'DOTO'], ['dseg14', '14 SEGMENT'], ['oxanium', 'OXANIUM']];
-const THEMES = [['mavi'], ['amber'], ['turuncu'], ['yesil'], ['retro'], ['kirmizi'], ['klasik']];
+const THEMES = [['mavi'], ['baofeng'], ['renkli'], ['kenwood'], ['amber'], ['turuncu'], ['yesil'], ['retro'], ['kirmizi'], ['klasik']];
+const LIT = ['baofeng', 'kenwood'];
 const $ = (id) => document.getElementById(id);
 const setH = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('tz_' + k)); localStorage.setItem('tz_' + k, JSON.stringify(v)); } catch (e) { return null; } };
@@ -289,7 +324,8 @@ const R = {
 const fmt = (f) => { f = N(f); return f.slice(0, 3) + '.' + f.slice(3, 6) + (f.slice(6) === '00' ? '' : f.slice(6)); };
 const short6 = (f) => { f = N(f); return f.endsWith('00') ? f.slice(0, 6) : f; };
 const roomOf = (f) => ROOMS[short6(f)] ? t(ROOMS[short6(f)]) : t('room', fmt(f));
-const bigHTML = (f, pad) => { const x = (f + pad.repeat(8)).slice(0, 8); return x.slice(0, 3) + '.' + x.slice(3, 6) + '<small class="fx">' + x.slice(6, 8) + '</small>'; };
+const bigHTML = (f, pad) => { const x = (f + pad.repeat(8)).slice(0, 8), g = (S.font === 'dseg14') ? '~' : '8';
+  return '<span class="gh" aria-hidden="true">' + g.repeat(3) + '.' + g.repeat(3) + '<small class="fx">' + g + g + '</small></span><span class="rv">' + x.slice(0, 3) + '.' + x.slice(3, 6) + '<small class="fx">' + x.slice(6, 8) + '</small></span>'; };
 const active = () => S.slot === 'A' ? S.freqA : S.freqB;
 const other = () => S.slot === 'A' ? S.freqB : S.freqA;
 const now = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -639,7 +675,7 @@ function render() {
   const lcd = $('lcd'), f = active(), o = other(), entering = R.entry.length > 0, kicked = R.kickedFrom === f;
   const mem = membersOf(f), n = mem.length + 1, adm = adminId(f) === myId, sp = speaking();
   const isFav = S.favs.includes(f), rulo = S.menu === 'rulo';
-  lcd.className = 't-' + S.theme + ' f-' + (S.font || 'teko') + (rulo ? ' rulo' : '') + (R.tab === 'harita' ? ' mapmode' : '');
+  lcd.className = 't-' + S.theme + (LIT.includes(S.theme) ? ' lit' : '') + ' f-' + (S.font || 'teko') + (rulo ? ' rulo' : '') + (R.tab === 'harita' ? ' mapmode' : '');
   const led = (R.sos || R.sosAt) ? (Date.now() % 800 < 400 ? RED : '#400') : R.tx ? RED : sp ? '#4fd1ff' : R.conn ? '#39d353' : '#ffb020';
   $('led').style.background = led; $('led').style.boxShadow = '0 0 10px ' + led + ', inset 0 -2px 2px rgba(0,0,0,.4)';
   const ls = $('lockBtn').querySelector('svg'); ls.setAttribute('stroke', R.locked ? REDL : '#c9ccd2');
@@ -694,12 +730,12 @@ function render() {
   for (let i = 0; i < 12; i++) mh += '<div style="height:' + (25 + i * 6.5) + '%;background:' + (i < R.level ? (i > 9 ? 'var(--acc)' : mc) : mix('var(--dim)', 25)) + '"></div>';
   $('meter').innerHTML = mh;
   // sekmeler / rulo
-  setH($('tabs'), TABS.map(([id]) => '<button data-a="tab" data-v="' + id + '" style="background:' + (R.tab === id ? 'var(--main)' : 'transparent') + ';color:' + (R.tab === id ? 'var(--onmain)' : 'var(--soft)') + '">' + t('tab_' + id) + '</button>').join(''));
+  setH($('tabs'), TABS.map(([id]) => '<button data-a="tab" data-v="' + id + '" style="background:' + (R.tab === id ? 'var(--tab,var(--main))' : 'transparent') + ';color:' + (R.tab === id ? 'var(--ontab,var(--onmain))' : 'var(--soft)') + '">' + t('tab_' + id) + '</button>').join(''));
   const ti = TABS.findIndex((t) => t[0] === R.tab);
   let dr = '';
   for (let k = 0; k < TABS.length; k++) {
     const tb = TABS[k], d = Math.abs(k - ti);
-    dr += '<button data-a="tab" data-v="' + tb[0] + '" style="color:' + (d === 0 ? 'var(--onmain)' : 'var(--txt)') + ';background:' + (d === 0 ? 'var(--main)' : 'rgba(255,255,255,.04)') + ';opacity:' + (d === 0 ? 1 : Math.max(.7, 1 - d * 0.1)) + ';font-size:.9em;' + (d === 0 ? 'box-shadow:0 0 0 2px var(--main),0 0 10px var(--glow)' : '') + '">' + t('tab_' + tb[0]) + '</button>';
+    dr += '<button data-a="tab" data-v="' + tb[0] + '" style="color:' + (d === 0 ? 'var(--ontab,var(--onmain))' : 'var(--txt)') + ';background:' + (d === 0 ? 'var(--tab,var(--main))' : 'rgba(255,255,255,.04)') + ';opacity:' + (d === 0 ? 1 : Math.max(.7, 1 - d * 0.1)) + ';font-size:.9em;' + (d === 0 ? 'box-shadow:0 0 0 2px var(--main),0 0 10px var(--glow)' : '') + '">' + t('tab_' + tb[0]) + '</button>';
   }
   setH($('drum'), dr);
   for (const [id] of TABS) $('sec-' + id).classList.toggle('on', id === R.tab);
@@ -760,7 +796,7 @@ function paneKayit(f) {
 }
 function paneAyar(f) {
   const onOff = (v) => v ? t('on') : t('off');
-  const row = (a, l, v, on) => '<button class="set" data-a="' + a + '"><b>' + l + '</b><span style="background:' + (on ? mix('var(--ok)', 20) : 'rgba(255,255,255,.06)') + ';color:' + (on ? 'var(--ok)' : 'var(--dim)') + '">' + v + '</span></button>';
+  const row = (a, l, v, on) => '<button class="set" data-a="' + a + '"><b>' + l + '</b><span class="' + (on ? 'on' : '') + '" style="background:' + (on ? mix('var(--ok)', 20) : 'rgba(255,255,255,.06)') + ';color:' + (on ? 'var(--ok)' : 'var(--dim)') + '">' + v + '</span></button>';
   const lname = S.lang === 'auto' ? t('auto') + ' · ' + (LANGS.find((l) => l[0] === curLang()) || LANGS[1])[1] : (LANGS.find((l) => l[0] === S.lang) || LANGS[1])[1];
   return (ADM.on ? '<button class="set" data-a="admin" style="background:' + mix('var(--acc)', 25) + '"><b style="color:var(--acc)">YÖNETİCİ PANELİ</b><span style="background:var(--acc);color:#111">AÇ</span></button>' : '') + row('s_lang', t('a_lang') + (curLang() === 'en' ? '' : ' / Language'), lname, true) +
     row('s_theme', t('a_lcd'), t('th_' + S.theme), true) +
@@ -891,7 +927,7 @@ function act(a, v) {
     }
     case 's_lang': { const order = ['auto'].concat(LANG_CODES), i = order.indexOf(S.lang || 'auto'); S.lang = order[(i + 1) % order.length]; save(); applyLang(); flash(t('f_lang', S.lang === 'auto' ? t('auto') : LANGS.find((l) => l[0] === S.lang)[1])); break; }
     case 's_font': { const i = FONTS.findIndex((x) => x[0] === S.font); S.font = FONTS[(i + 1) % FONTS.length][0]; save(); flash(t('a_font') + ': ' + FONTS[(i + 1) % FONTS.length][1]); break; }
-    case 's_theme': { const i = THEMES.findIndex((x) => x[0] === S.theme); S.theme = THEMES[(i + 1) % THEMES.length][0]; save(); flash(t('f_lcd', t('th_' + S.theme))); break; }
+    case 's_theme': { const i = THEMES.findIndex((x) => x[0] === S.theme); S.theme = THEMES[(i + 1) % THEMES.length][0]; if (LIT.includes(S.theme) && (!S.font || S.font === 'teko')) S.font = 'dseg7'; save(); flash(t('f_lcd', t('th_' + S.theme))); break; }
     case 's_menu': S.menu = S.menu === 'rulo' ? 'sekme' : 'rulo'; save(); flash(S.menu === 'rulo' ? t('f_rulo') : t('f_tabs')); render(); setTimeout(scrollToTab, 50); return;
     case 's_name': { const nm = prompt(t('q_name'), S.name); if (nm && nm.trim()) { S.name = nm.trim().slice(0, 18); save(); heartbeat(); } break; }
     case 's_roger': S.roger = !S.roger; save(); if (S.roger) roger(); break;

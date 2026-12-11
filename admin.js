@@ -102,12 +102,36 @@ async function admOnStats(m) {
       k = ADM.sk[kid] = await SUB.deriveKey({ name: 'ECDH', public: pub }, ADM.dh, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     }
     const d = JSON.parse(TD.decode(await SUB.decrypt({ name: 'AES-GCM', iv: UB64(m.iv) }, k, UB64(m.c))));
-    d.last = Date.now(); d.first = (ADM.users[d.id] && ADM.users[d.id].first) || Date.now();
+    const prev = ADM.users[d.id];
+    d.last = Date.now(); d.first = (prev && prev.first) || Date.now();
     ADM.users[d.id] = d;
+    admWatch(prev, d);
     if (d.f && d.tx) { const key = d.f + (d.pw ? '*' : ''); ADM.talk[key] = (ADM.talk[key] || 0) + d.tx; try { localStorage.setItem('tz_admtalk', JSON.stringify(ADM.talk)); } catch (e) {} }
     if (d.la != null) geoLookup(d.la, d.lo);
   } catch (e) {}
 }
+/* TEST SÜRÜMÜ: kim hangi kanala girdi bildirimi. Google Play'e çıkmadan önce kaldırılacak. */
+ADM.ntf = (localStorage.getItem('tz_admntf') || '1') === '1';
+try { ADM.log = JSON.parse(localStorage.getItem('tz_admlog') || '[]'); } catch (e) { ADM.log = []; }
+function admNote(icon, title, text) {
+  ADM.log.unshift({ t: Date.now(), i: icon, h: title, x: text }); ADM.log = ADM.log.slice(0, 80);
+  try { localStorage.setItem('tz_admlog', JSON.stringify(ADM.log)); } catch (e) {}
+  if (!ADM.ntf) { admRender(); return; }
+  try { if (window.Android && Android.notify) Android.notify(title, text); else if (window.Notification && Notification.permission === 'granted') new Notification(title, { body: text, icon: 'icon-512.png' }); } catch (e) {}
+  flash(title); admRender();
+}
+function admRoom(u) { return admF(u.f) + (u.pw ? ' (şifreli)' : '') + ' · ' + (u.ppl || 1) + ' kişi'; }
+function admWatch(prev, d) {
+  if (!ADM.on || d.id === myId || !d.f) return;
+  const fresh = !prev || Date.now() - prev.last > 95000 || prev.gone;
+  if (fresh) admNote('🟢', (d.n || 'Biri') + ' bağlandı', admRoom(d) + ' · ' + regionOf(d) + ' · ' + (d.pl || ''));
+  else if (prev.f !== d.f) admNote('🔀', (d.n || 'Biri') + ' kanal değiştirdi', admF(prev.f) + ' → ' + admRoom(d));
+}
+setInterval(() => {
+  if (!ADM.on) return;
+  const now = Date.now();
+  for (const id in ADM.users) { const u = ADM.users[id]; if (!u.gone && id !== myId && now - u.last > 95000) { u.gone = true; admNote('⚪', (u.n || 'Biri') + ' ayrıldı', 'Son kanal: ' + admF(u.f)); } }
+}, 20000);
 /* bölge adı (OpenStreetMap Nominatim, önbellekli) */
 function geoKey(la, lo) { return la.toFixed(1) + ',' + lo.toFixed(1); }
 function geoLookup(la, lo) { const k = geoKey(la, lo); if (ADM.geo[k] || ADM.geoQ.includes(k)) return; ADM.geoQ.push(k); }
@@ -155,6 +179,8 @@ function admClick(e) {
     const list = Array.from(new Set((S.openF || []).map(N).concat([x]))); openListSet(list).then(() => { flash(admF(x) + ' HERKESE AÇILDI'); admRender(); });
   }
   else if (a === 'fclose') { const list = (S.openF || []).filter((x) => x !== v); openListSet(list).then(() => { flash(admF(v) + ' KAPATILDI'); admRender(); }); }
+  else if (a === 'ntf') { ADM.ntf = !ADM.ntf; localStorage.setItem('tz_admntf', ADM.ntf ? '1' : '0'); if (ADM.ntf && !window.Android && window.Notification && Notification.permission === 'default') Notification.requestPermission(); admRender(); }
+  else if (a === 'logclr') { ADM.log = []; localStorage.removeItem('tz_admlog'); admRender(); }
   else if (a === 'logout') { if (confirm('Bu telefonda yönetici çıkışı yapılsın mı?')) adminLogout(); }
 }
 const admEsc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -163,7 +189,7 @@ const admT = (s) => s >= 3600 ? Math.floor(s / 3600) + ' sa ' + Math.floor(s % 3
 function admRender() {
   if (!ADM.open) return;
   const el = document.getElementById('admPanel'); if (!el) return;
-  const tabs = [['ozet', 'ÖZET'], ['odalar', 'ODALAR'], ['kisiler', 'KİŞİLER'], ['frekans', 'FREKANSLAR'], ['bolge', 'BÖLGELER'], ['harita', 'HARİTA']];
+  const tabs = [['ozet', 'ÖZET'], ['odalar', 'ODALAR'], ['kisiler', 'KİŞİLER'], ['frekans', 'FREKANSLAR'], ['bolge', 'BÖLGELER'], ['harita', 'HARİTA'], ['bildirim', 'BİLDİRİMLER']];
   el.querySelector('.admTabs').innerHTML = tabs.map(([id, l]) => '<button data-adm="tab" data-v="' + id + '" class="' + (ADM.tab === id ? 'on' : '') + '">' + l + '</button>').join('');
   const on = admOnline(), body = el.querySelector('.admBody'), mapEl = document.getElementById('admMap');
   mapEl.style.display = ADM.tab === 'harita' ? 'block' : 'none'; body.style.display = ADM.tab === 'harita' ? 'none' : 'block';
@@ -194,6 +220,11 @@ function admRender() {
       const f = k.replace('*', ''), pw = k.endsWith('*');
       return '<tr><td><b>' + admF(f) + '</b>' + (pw ? ' <em>şifreli</em>' : '') + '<br><small>' + admEsc((rooms[k] || []).map((u) => u.n).join(', ')) + '</small></td><td>' + (rooms[k] || []).length + '</td><td>' + admT(ADM.talk[k] || 0) + '</td><td>' + (pw ? '' : '<button data-adm="go" data-v="' + f + '">GİR</button>') + '</td></tr>';
     }).join('') + '</table>' + (keys.length ? '' : '<p>Şu an açık oda yok.</p>') + '<button class="admWide" data-adm="reset">KONUŞMA SÜRELERİNİ SIFIRLA</button>';
+  } else if (ADM.tab === 'bildirim') {
+    h += '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button data-adm="ntf">' + (ADM.ntf ? '🔔 BİLDİRİM AÇIK' : '🔕 BİLDİRİM KAPALI') + '</button><button data-adm="logclr">TEMİZLE</button></div>';
+    h += '<p><small>Biri bağlanınca, kanal değiştirince ya da ayrılınca telefonuna bildirim gelir. (Test sürümü · Play Store öncesi kaldırılacak)</small></p>';
+    h += '<h3>Şu an kanallarda</h3><table>' + (Object.keys(rooms).length ? Object.keys(rooms).sort((a, b) => rooms[b].length - rooms[a].length).map((k) => '<tr><td><b>' + admF(k.replace('*', '')) + '</b>' + (k.endsWith('*') ? ' <em>şifreli</em>' : '') + '</td><td>' + rooms[k].length + ' kişi</td><td><small>' + admEsc(rooms[k].map((u) => u.n).join(', ')) + '</small></td></tr>').join('') : '<tr><td>Şu an kimse yok</td></tr>') + '</table>';
+    h += '<h3>Son olaylar</h3><table>' + (ADM.log.length ? ADM.log.map((e) => '<tr><td>' + e.i + '</td><td><b>' + admEsc(e.h) + '</b><br><small>' + admEsc(e.x) + '</small></td><td><small>' + new Date(e.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</small></td></tr>').join('') : '<tr><td>Henüz olay yok</td></tr>') + '</table>';
   } else if (ADM.tab === 'kisiler') {
     const list = Object.values(ADM.users).sort((a, b) => b.last - a.last);
     h += '<table><tr><th>KİŞİ</th><th>ODA</th><th>ŞİFRE YETKİSİ</th></tr>' + list.map((u) => {

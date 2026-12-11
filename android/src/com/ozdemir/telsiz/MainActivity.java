@@ -233,6 +233,28 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void vibrate(int ms) { buzz(ms, 255); }
+        /** Yönetici bildirimi: kim hangi kanala girdi (yalnızca test sürümü). */
+        @JavascriptInterface
+        public void notify(String title, String text) {
+            try {
+                android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                android.app.Notification.Builder b;
+                if (Build.VERSION.SDK_INT >= 26) {
+                    try {
+                        Class<?> chCls = Class.forName("android.app.NotificationChannel");
+                        Object ch = chCls.getConstructor(String.class, CharSequence.class, int.class).newInstance("yonetici", "Yönetici bildirimleri", 4);
+                        android.app.NotificationManager.class.getMethod("createNotificationChannel", chCls).invoke(nm, ch);
+                        b = android.app.Notification.Builder.class.getConstructor(Context.class, String.class).newInstance(MainActivity.this, "yonetici");
+                    } catch (Exception e) { b = new android.app.Notification.Builder(MainActivity.this); }
+                } else b = new android.app.Notification.Builder(MainActivity.this);
+                Intent open = new Intent(MainActivity.this, MainActivity.class);
+                open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                android.app.PendingIntent pi = android.app.PendingIntent.getActivity(MainActivity.this, 1, open, android.app.PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
+                b.setContentTitle(title).setContentText(text).setSmallIcon(R.mipmap.ic_launcher).setContentIntent(pi).setAutoCancel(true);
+                if (Build.VERSION.SDK_INT < 26) b.setDefaults(android.app.Notification.DEFAULT_SOUND | android.app.Notification.DEFAULT_VIBRATE).setPriority(1);
+                nm.notify((int) (System.currentTimeMillis() % 100000) + 1000, b.build());
+            } catch (Exception e) { }
+        }
         /** Tuşa basınca gerçek tuş hissi: 1 = kısa tık, 2 = bas-konuş (daha güçlü). */
         @JavascriptInterface
         public void tap(final int kind) {
@@ -259,6 +281,6 @@ public class MainActivity extends Activity {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
         }
         @JavascriptInterface
-        public String version() { return "1.3.9"; }
+        public String version() { return "1.4.0"; }
     }
 }

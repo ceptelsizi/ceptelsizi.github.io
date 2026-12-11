@@ -287,7 +287,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.3.8';
+const VERSION = '1.3.9';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -461,7 +461,7 @@ function flushTx() {
   out = [];
   const d = b64e(u);
   txChunks.push([d, SR]);
-  const msg = { t: 'a', id: myId, n: S.name, s: seq++, d, r: SR };
+  const msg = { t: 'a', id: myId, n: S.name, s: seq++, d, r: SR, el: Date.now() - R.txStart };
   if (R.privateTo) MQ.pub(topicOf(active()) + '/p/' + R.privateTo, Object.assign(msg, { pv: 1 }));
   else MQ.pub(topicOf(active()), msg);
 }
@@ -471,15 +471,24 @@ async function startTx(by) {
   if (R.kickedFrom === f || R.entry) { flash(t('joinFirst')); return; }
   if (R.adminMuted[f]) { flash(t('adminMutedYou')); return; }
   if (R.sos) return;
+  if (chBusy()) { if (by !== 'vox') busyTone(); return; }
   if (!(await ensureMic())) return;
   if (by === 'ptt' && !R.pttHeld) return;
   if (R.tx) return;
+  if (chBusy()) { if (by !== 'vox') busyTone(); return; }
   SR = S.wn === 'n' ? 6000 : 8000; acc = 0; cnt = 0; phase = 0;
   R.tx = true; R.txBy = by || 'ptt'; R.txStart = Date.now(); seq = 0; txChunks = []; out = []; voxLast = Date.now();
   R.scan = false; stopReplay();
   if (S.roger) beep(1000, 60);
   heartbeat(); render();
 }
+// Gerçek telsiz gibi: kanalda biri konuşurken yayın yapılamaz
+function chBusy() {
+  const f = active(), n = Date.now();
+  for (const id in R.incoming) { const i = R.incoming[id]; if (i.f === f && n - i.last < 1200) return true; }
+  return false;
+}
+function busyTone() { beep(420, 90); setTimeout(() => beep(320, 160), 130); vib(60); flash(t('busyCh')); }
 function stopTx(timeout) {
   if (!R.tx) return;
   flushTx(); R.tx = false; R.level = 0;
@@ -569,6 +578,13 @@ function onMsg(topic, m) {
   else if (m.t === 'a') {
     touch();
     if (mem[m.id].muted) return;
+    if (R.tx && f === fA) {
+      // ikimiz aynı anda bastık: önce başlayan konuşur, diğeri susar
+      const theirStart = Date.now() - (m.el || 0), d = theirStart - R.txStart;
+      const theyFirst = Math.abs(d) < 600 ? String(m.id) < String(myId) : d < 0;
+      if (!theyFirst) return;
+      stopTx(); busyTone();
+    }
     let inc = R.incoming[m.id];
     if (!inc) {
       inc = R.incoming[m.id] = { n: m.n, f, pv: !!m.pv, chunks: [], start: Date.now(), last: Date.now() };

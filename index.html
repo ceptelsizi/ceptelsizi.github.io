@@ -329,7 +329,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.4.2';
+const VERSION = '1.4.3';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -920,7 +920,7 @@ function paneAyar(f) {
 /* ---------- rulo: elle kaydırınca bölüm değişir ---------- */
 let ruloLock = 0;
 $('pane').addEventListener('scroll', () => {
-  if (S.menu !== 'rulo' || Date.now() < ruloLock) return;
+  if (S.menu !== 'rulo' || TEK() || Date.now() < ruloLock) return;
   clearTimeout(window._rs);
   window._rs = setTimeout(() => {
     const p = $('pane'), i = Math.round(p.scrollTop / p.clientHeight), t = TABS[Math.max(0, Math.min(TABS.length - 1, i))][0];
@@ -928,7 +928,7 @@ $('pane').addEventListener('scroll', () => {
   }, 90);
 }, { passive: true });
 function scrollToTab() {
-  if (S.menu !== 'rulo') return;
+  if (S.menu !== 'rulo' || TEK()) return;
   const p = $('pane'), i = TABS.findIndex((t) => t[0] === R.tab);
   ruloLock = Date.now() + 600; p.scrollTo({ top: i * p.clientHeight, behavior: 'smooth' });
 }

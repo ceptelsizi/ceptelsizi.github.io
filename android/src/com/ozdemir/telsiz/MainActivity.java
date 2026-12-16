@@ -233,6 +233,15 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public void vibrate(int ms) { buzz(ms, 255); }
+        /** Tuş kilidi açıkken ekran yönü olduğu gibi kalsın (yan ise yan, dik ise dik). */
+        @JavascriptInterface
+        public void orient(final boolean lock) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    setRequestedOrientation(lock ? 14 /* SCREEN_ORIENTATION_LOCKED */ : -1 /* UNSPECIFIED */);
+                }
+            });
+        }
         /** Yönetici bildirimi: kim hangi kanala girdi (yalnızca test sürümü). */
         @JavascriptInterface
         public void notify(String title, String text) {
@@ -281,6 +290,6 @@ public class MainActivity extends Activity {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
         }
         @JavascriptInterface
-        public String version() { return "1.4.0"; }
+        public String version() { return "1.4.1"; }
     }
 }

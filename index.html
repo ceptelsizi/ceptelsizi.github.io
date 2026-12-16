@@ -133,6 +133,47 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 #meter{display:flex;align-items:flex-end;gap:2px;height:1.3em;flex-shrink:0}
 #meter div{width:4px;border-radius:1px}
 #mini{display:none;font-weight:800}
+/* ---------- TEK EKRAN görünümü: tüm telefon tek LCD ---------- */
+#sec-tuslar:empty{display:none!important}
+#mapBig{display:none}
+body.tek .rib,body.tek .screw,body.tek #status,body.tek #drum{display:none!important}
+body.tek .body{display:flex!important;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+body.tek .bezel{flex:1 1 auto;min-height:0;border-radius:26px;padding:7px}
+body.tek #lcd{border-radius:20px;gap:clamp(4px,.7vh,8px);padding:clamp(6px,1vh,12px) clamp(8px,2.4vw,14px)}
+body.tek #lcd .top{padding:0 2px;flex-shrink:0}
+body.tek #lcd .brand{font-size:clamp(16px,4.6vw,26px)}
+body.tek #lcd #lockBtn{width:34px;height:28px}
+body.tek #lcd #sosBtn{height:28px}
+body.tek #lcd.rulo #tabs,body.tek #tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));flex-shrink:0}
+body.tek #tabs button{min-height:40px;font-size:.72em;padding:0 1px}
+body.tek #lcd #pttWell{flex-shrink:0;height:clamp(54px,7.6vh,84px)}
+body.tek #sec-tuslar{padding:6px;gap:8px;min-height:100%;box-sizing:border-box}
+body.tek #sec-tuslar .nav{--dw:clamp(78px,min(24vw,12.5vh),130px);flex-shrink:0}
+body.tek #sec-tuslar .nav .side{filter:none}
+body.tek #sec-tuslar .side button{height:clamp(32px,5.2vh,50px)}
+body.tek #sec-tuslar .rubber{background:linear-gradient(180deg,color-mix(in srgb,var(--main) 14%,#1a2333),color-mix(in srgb,var(--main) 6%,#0f1622));border:1px solid color-mix(in srgb,var(--dim) 40%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+body.tek #sec-tuslar .dpad{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--main) 16%,#1e2a3c),#0d1522);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dim) 40%,transparent)}
+body.tek #sec-tuslar .pad{flex:1 1 0;min-height:0;padding:0;background:transparent;box-shadow:none}
+body.tek #sec-tuslar .key{min-height:0;border-radius:10px;border:1px solid color-mix(in srgb,var(--dim) 35%,transparent);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));box-shadow:none}
+body.tek #sec-tuslar .key b{color:var(--txt);text-shadow:none}
+body.tek #sec-tuslar .key.o b{color:#ff9a3e}
+body.tek #sec-tuslar .key small{color:var(--main)}
+body.tek #mapBig{display:flex;position:absolute;top:6px;left:6px;z-index:1001;width:34px;height:34px;border-radius:7px;background:rgba(6,18,38,.4);border:1.5px solid var(--main);align-items:center;justify-content:center;opacity:.8;color:var(--main)}
+body.tek #lcd.mapbig .top,body.tek #lcd.mapbig #labelRow,body.tek #lcd.mapbig #dual,body.tek #lcd.mapbig #talk{display:none!important}
+body.tek #lcd.mapbig #mini{display:flex}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+ body.tek #lcd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:12px}
+ body.tek #topRow{grid-column:1;grid-row:1}
+ body.tek #lcd .top{grid-column:1;grid-row:2}
+ body.tek #labelRow{grid-column:1;grid-row:3}
+ body.tek #dual,body.tek #mini{grid-column:1;grid-row:4}
+ body.tek #talk{grid-column:1;grid-row:5;align-self:start}
+ body.tek #paneWrap{grid-column:2;grid-row:1/7;min-height:0}
+ body.tek #tabs{grid-column:2;grid-row:7}
+ body.tek #lcd #pttWell{grid-column:1;grid-row:6/8;align-self:end}
+ body.tek #lcd.mapbig{grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr)}
+}
+
 #lcd.mapmode #dual,#lcd.mapmode #labelRow{display:none!important}
 #lcd.mapmode #mini{display:flex}
 #tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
@@ -223,7 +264,7 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
 
   <div class="bezel"><div id="lcd">
    <div class="glare"></div>
-   <div class="row" style="font-size:.8em;font-weight:800">
+   <div class="row" id="topRow" style="font-size:.8em;font-weight:800">
     <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0">
      <svg width="16" height="12" viewBox="0 0 16 12" style="color:var(--main)"><rect x="0" y="8" width="3" height="4" fill="currentColor"/><rect x="4.3" y="5" width="3" height="7" fill="currentColor"/><rect x="8.6" y="2.5" width="3" height="9.5" fill="currentColor"/><rect id="sig4" x="13" y="0" width="3" height="12" fill="currentColor"/></svg>
      <span id="chips" style="display:flex;gap:4px;flex-wrap:wrap"></span>
@@ -241,10 +282,11 @@ button:active{transform:translateY(2px);filter:brightness(.85)}
    <div id="tabs"></div>
    <div id="paneWrap">
     <div id="pane">
+     <div class="sec" id="sec-tuslar"></div>
      <div class="sec" id="sec-oda"><div class="secHead" data-i="h_oda"></div><div id="c-oda" style="display:flex;flex-direction:column;gap:5px"></div></div>
      <div class="sec" id="sec-gecmis"><div class="secHead" data-i="h_gecmis"></div><div id="c-gecmis" style="display:flex;flex-direction:column;gap:5px"></div></div>
      <div class="sec" id="sec-kayit"><div class="secHead" data-i="h_kayit"></div><div id="c-kayit" style="display:flex;flex-direction:column;gap:5px"></div></div>
-     <div class="sec" id="sec-harita"><div id="mapWrap"><div id="mapBox"></div><button id="mapTg" data-a="maptg" aria-label="Konum ayarları"></button><div id="mapPanel"><div id="mapCtl"></div><div id="mapList"></div></div></div></div>
+     <div class="sec" id="sec-harita"><div id="mapWrap"><div id="mapBox"></div><button id="mapTg" data-a="maptg" aria-label="Konum ayarları"></button><button id="mapBig" data-a="mapbig" aria-label="Haritayı büyüt"></button><div id="mapPanel"><div id="mapCtl"></div><div id="mapList"></div></div></div></div>
      <div class="sec" id="sec-ayar"><div class="secHead" data-i="h_ayar"></div><div id="c-ayar" style="display:flex;flex-direction:column"></div></div>
     </div>
     <div id="drum"></div>
@@ -287,7 +329,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -327,7 +369,7 @@ const R = {
 };
 const fmt = (f) => { f = N(f); return f.slice(0, 3) + '.' + f.slice(3, 6) + (f.slice(6) === '00' ? '' : f.slice(6)); };
 const short6 = (f) => { f = N(f); return f.endsWith('00') ? f.slice(0, 6) : f; };
-const roomOf = (f) => ROOMS[short6(f)] ? t(ROOMS[short6(f)]) : t('room', fmt(f));
+const roomOf = (f) => (S.rn && S.rn[N(f)]) ? S.rn[N(f)] : ROOMS[short6(f)] ? t(ROOMS[short6(f)]) : t('room', fmt(f));
 const bigHTML = (f, pad) => { const x = (f + pad.repeat(8)).slice(0, 8), g = (S.font === 'dseg14') ? '~' : '8';
   return '<span class="gh" aria-hidden="true">' + g.repeat(3) + '.' + g.repeat(3) + '<small class="fx">' + g + g + '</small></span><span class="rv">' + x.slice(0, 3) + '.' + x.slice(3, 6) + '<small class="fx">' + x.slice(6, 8) + '</small></span>'; };
 const active = () => S.slot === 'A' ? S.freqA : S.freqB;
@@ -685,13 +727,34 @@ function mapDraw(f, mem) {
   const tc = lc === 'off' ? REDL : lc === 'eco' ? 'var(--acc)' : 'var(--main)';
   setH($('mapTg'), R.mapPanel ? '<svg width="16" height="16" viewBox="0 0 16 16" stroke="' + tc + '" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>' : '<svg width="16" height="20" viewBox="0 0 14 18" style="color:' + tc + '"><path d="M7 17s6-6 6-10A6 6 0 0 0 1 7c0 4 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>');
   $('mapTg').style.borderColor = tc;
+  setH($('mapBig'), R.mapBig ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>');
   if (!mapFitted && pts.length) { if (pts.length === 1) MAP.setView(pts[0], 15); else MAP.fitBounds(pts, { padding: [30, 30], maxZoom: 16 }); mapFitted = true; }
 }
 
 /* =========================================================
    Ekran çizimi
    ========================================================= */
-const TABS = [['oda'], ['gecmis'], ['kayit'], ['harita'], ['ayar']];
+const BASE_TABS = [['oda'], ['gecmis'], ['kayit'], ['harita'], ['ayar']];
+let TABS = BASE_TABS;
+const TEK = () => S.layout === 'tek';
+function applyLayout() {
+  const tek = TEK(), top = document.querySelector('.top'), nav = document.querySelector('.nav'), pad = document.querySelector('.pad'), well = $('pttWell'), bezel = document.querySelector('.bezel');
+  document.body.classList.toggle('tek', tek);
+  if (tek) {
+    $('topRow').after(top); $('sec-tuslar').append(nav, pad); $('paneWrap').after($('tabs')); $('tabs').after(well);
+    TABS = [['tuslar']].concat(BASE_TABS); R.tab = 'tuslar';
+  } else {
+    bezel.before(top); bezel.after(well); well.after(nav); nav.after(pad); $('talk').after($('tabs'));
+    TABS = BASE_TABS; R.mapBig = false;
+  }
+  if (!TABS.some((x) => x[0] === R.tab)) R.tab = tek ? 'tuslar' : 'oda';
+  render(); setTimeout(() => { if (typeof shapeSides === 'function') shapeSides(); if (MAP) MAP.invalidateSize(false); scrollToTab(); }, 80);
+}
+function orientLock(on) {
+  try { if (window.Android && Android.orient) { Android.orient(!!on); return; } } catch (e) {}
+  try { if (on && screen.orientation && screen.orientation.lock) screen.orientation.lock(screen.orientation.type).catch(() => {}); else if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+}
+function goTab(x) { if (TEK() && R.tab === 'tuslar') { render(); return; } setTab(x); }
 function speaking() {
   if (R.replaying) return { n: '▶ ' + R.replaying.name, f: active() };
   for (const id in R.incoming) return Object.assign({ id }, R.incoming[id]);
@@ -701,7 +764,7 @@ function render() {
   const lcd = $('lcd'), f = active(), o = other(), entering = R.entry.length > 0, kicked = R.kickedFrom === f;
   const mem = membersOf(f), n = mem.length + 1, adm = adminId(f) === myId, sp = speaking();
   const isFav = S.favs.includes(f), rulo = S.menu === 'rulo';
-  lcd.className = 't-' + S.theme + (LIT.includes(S.theme) ? ' lit' : '') + ' f-' + (S.font || 'teko') + (rulo ? ' rulo' : '');
+  lcd.className = 't-' + S.theme + (LIT.includes(S.theme) ? ' lit' : '') + ' f-' + (S.font || 'teko') + (rulo && !TEK() ? ' rulo' : '') + (TEK() && R.tab === 'harita' && R.mapBig ? ' mapbig' : '');
   const led = (R.sos || R.sosAt) ? (Date.now() % 800 < 400 ? RED : '#400') : R.tx ? RED : sp ? '#4fd1ff' : R.conn ? '#39d353' : '#ffb020';
   $('led').style.background = led; $('led').style.boxShadow = '0 0 10px ' + led + ', inset 0 -2px 2px rgba(0,0,0,.4)';
   const ls = $('lockBtn').querySelector('svg'); ls.setAttribute('stroke', R.locked ? REDL : '#c9ccd2');
@@ -817,7 +880,7 @@ function paneGecmis(f) {
   return list.map((x) => '<div class="hrow"><button class="play" data-a="replay" data-v="' + x.i + '" style="background:' + (R.replaying && R.replaying.i === x.i ? mix('var(--main)', 35) : 'transparent') + '" aria-label="Tekrar dinle"><svg width="10" height="12" viewBox="0 0 10 12"><path d="M1 1l8 5-8 5z" fill="currentColor" style="color:var(--main)"/></svg></button><span style="flex:1;font-weight:700;color:var(--txt)">' + esc(x.name) + '</span><span class="mono" style="color:var(--dim)">' + x.time + ' · ' + x.dur + '</span></div>').join('');
 }
 function paneKayit(f) {
-  return S.favs.map((x) => '<button class="fav" data-a="go" data-v="' + x + '" style="background:' + (x === f ? mix('var(--main)', 22) : 'rgba(255,255,255,.04)') + '"><span class="mono" style="color:var(--main)">★ ' + fmt(x) + '</span><span style="font-weight:700;color:var(--txt)">' + esc(roomOf(x)) + '</span></button>').join('') +
+  return S.favs.map((x) => '<div style="display:flex;gap:5px;align-items:stretch"><button class="fav" data-a="go" data-v="' + x + '" style="flex:1;min-width:0;background:' + (x === f ? mix('var(--main)', 22) : 'rgba(255,255,255,.04)') + '"><span class="mono" style="color:var(--main)">★ ' + fmt(x) + '</span><span style="font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(roomOf(x)) + '</span></button><button class="mini" data-a="rname" data-v="' + x + '" aria-label="Kanala isim ver" style="flex-shrink:0;width:38px;border:1px solid var(--main);color:var(--main);display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>').join('') +
     '<span style="font-size:.75em;color:var(--dim)">' + t('k_hint') + '</span>';
 }
 function paneAyar(f) {
@@ -827,7 +890,8 @@ function paneAyar(f) {
   return (ADM.on ? '<button class="set" data-a="admin" style="background:' + mix('var(--acc)', 25) + '"><b style="color:var(--acc)">YÖNETİCİ PANELİ</b><span style="background:var(--acc);color:#111">AÇ</span></button>' : '') + row('s_lang', t('a_lang') + (curLang() === 'en' ? '' : ' / Language'), lname, true) +
     row('s_theme', t('a_lcd'), t('th_' + S.theme), true) +
     row('s_font', t('a_font'), (FONTS.find((x) => x[0] === S.font) || FONTS[0])[1], true) +
-    row('s_menu', t('a_menu'), S.menu === 'rulo' ? t('a_rulo') : t('a_tabs'), true) +
+    row('s_layout', t('s_layout'), TEK() ? t('v_tek') : t('v_klasik'), true) +
+    (TEK() ? '' : row('s_menu', t('a_menu'), S.menu === 'rulo' ? t('a_rulo') : t('a_tabs'), true)) +
     row('s_name', t('a_name'), esc(S.name), true) +
     row('s_roger', t('a_roger'), onOff(S.roger), S.roger) +
     row('k_step', t('a_step'), String(S.step).replace('.', ',') + ' kHz', true) +
@@ -899,7 +963,7 @@ function fnKey(f) {
     case 'beep': S.keyBeep = !S.keyBeep; save(); flash(t('a_beep') + ': ' + oo(S.keyBeep)); break;
     case 'tot': act('s_tot'); return;
     case 'sql': act('s_nr'); return;
-    case 'lock': R.locked = !R.locked; flash(R.locked ? t('f_lockOn') : t('f_lockOff')); break;
+    case 'lock': R.locked = !R.locked; orientLock(R.locked); flash(R.locked ? t('f_lockOn') : t('f_lockOff')); break;
   }
   render();
 }
@@ -911,7 +975,7 @@ function act(a, v) {
   if (R.locked && !free.includes(a)) { flash(t('f_locked')); return; }
   const f = active();
   switch (a) {
-    case 'lock': R.locked = !R.locked; flash(R.locked ? t('f_lockOn') : t('f_lockOff')); break;
+    case 'lock': R.locked = !R.locked; orientLock(R.locked); flash(R.locked ? t('f_lockOn') : t('f_lockOff')); break;
     case 'sos':
       if (R.sos || R.sosAt) { if (R.sos) sosSend(false); R.sos = false; R.sosAt = 0; if ((S.loc || 'on') === 'off') R.lat = R.lon = null; flash(t('f_sosOff')); }
       else { locate(true); R.sosAt = Date.now() + 3000; setTab('harita'); beep(1400, 120); vib(100); }
@@ -921,23 +985,24 @@ function act(a, v) {
     case 'tab': setTab(v); return;
     case 'mapfit': mapFitted = false; break;
     case 'maptg': R.mapPanel = !R.mapPanel; break;
+    case 'mapbig': R.mapBig = !R.mapBig; render(); setTimeout(() => { if (MAP) MAP.invalidateSize(false); }, 60); return;
     case 'ok': case 'ok2':
       if (R.entry.length === 6 || R.entry.length === 8) join(N(R.entry));
       else if (R.entry.length) flash(t('f_6'));
       else if (a === 'ok2') lastReplay();
-      else { setTab('oda'); flash(roomOf(active()) + ' · ' + t('people', membersOf(active()).length + 1)); return; }
+      else { goTab('oda'); flash(roomOf(active()) + ' · ' + t('people', membersOf(active()).length + 1)); return; }
       break;
     case 'exit': case 'del':
       if (a === 'del' && R.entry) { R.entry = R.entry.slice(0, -1); if (!R.entry) syncSubs(); break; }
       if (R.entry || R.privateTo || R.scan) { R.entry = ''; R.privateTo = null; R.scan = false; syncSubs(); break; }
       if (R.replaying) { R.replaying = null; break; }
-      setTab('oda'); flash(t('f_home')); return;
+      goTab('oda'); flash(t('f_home')); return;
     case 'up': stepFreq(1); return;
     case 'down': stepFreq(-1); return;
     case 'slot': if (v === S.slot) break;
     case 'swap': R.entry = ''; R.privateTo = null; S.slot = S.slot === 'A' ? 'B' : 'A'; R.joined[active()] = R.joined[active()] || Date.now(); mapFitted = false; save(); syncSubs(); heartbeat(); break;
     case 'scan': R.scan = !R.scan; R.entry = ''; if (S.favs.length < 2 && R.scan) { R.scan = false; flash(t('f_scan2')); } break;
-    case 'fav': { const has = S.favs.includes(f); S.favs = has ? S.favs.filter((x) => x !== f) : S.favs.concat([f]); save(); flash(has ? t('f_unsaved') : t('f_saved')); setTab('kayit'); return; }
+    case 'fav': { const has = S.favs.includes(f); S.favs = has ? S.favs.filter((x) => x !== f) : S.favs.concat([f]); save(); flash(has ? t('f_unsaved') : t('f_saved')); goTab('kayit'); return; }
     case 'go': join(v); break;
     case 'replay': replay(+v); break;
     case 'priv': { const p = membersOf(f).find((x) => x.id === v); if (R.privateTo === v) { R.privateTo = null; flash(t('f_privOff')); } else if (p) { R.privateTo = v; R.privateName = p.n; flash(t('f_privOn', p.n.toUpperCase())); } break; }
@@ -955,6 +1020,14 @@ function act(a, v) {
     case 's_lang': { const order = ['auto'].concat(LANG_CODES), i = order.indexOf(S.lang || 'auto'); S.lang = order[(i + 1) % order.length]; save(); applyLang(); flash(t('f_lang', S.lang === 'auto' ? t('auto') : LANGS.find((l) => l[0] === S.lang)[1])); break; }
     case 's_font': { const i = FONTS.findIndex((x) => x[0] === S.font); S.font = FONTS[(i + 1) % FONTS.length][0]; save(); flash(t('a_font') + ': ' + FONTS[(i + 1) % FONTS.length][1]); break; }
     case 's_theme': { const i = THEMES.findIndex((x) => x[0] === S.theme); S.theme = THEMES[(i + 1) % THEMES.length][0]; if (LIT.includes(S.theme) && (!S.font || S.font === 'teko')) S.font = 'dseg7'; save(); flash(t('f_lcd', t('th_' + S.theme))); break; }
+    case 'rname': {
+      const cur = (S.rn && S.rn[v]) || '';
+      const nm = prompt(t('rn_prompt'), cur); if (nm === null) return;
+      S.rn = S.rn || {}; const clean = nm.replace(/[<>]/g, '').trim().slice(0, 24);
+      if (clean) S.rn[v] = clean; else delete S.rn[v];
+      save(); flash(t('rn_set')); render(); return;
+    }
+    case 's_layout': S.layout = TEK() ? 'klasik' : 'tek'; save(); flash(t('f_layout', TEK() ? t('v_tek') : t('v_klasik'))); applyLayout(); return;
     case 's_menu': S.menu = S.menu === 'rulo' ? 'sekme' : 'rulo'; save(); flash(S.menu === 'rulo' ? t('f_rulo') : t('f_tabs')); render(); setTimeout(scrollToTab, 50); return;
     case 's_name': { const nm = prompt(t('q_name'), S.name); if (nm && nm.trim()) { S.name = nm.trim().slice(0, 18); save(); heartbeat(); } break; }
     case 's_roger': S.roger = !S.roger; save(); if (S.roger) roger(); break;
@@ -1076,6 +1149,7 @@ if (!bandOf(S.freqB) && !(S.openF || []).includes(S.freqB)) S.freqB = '14550000'
 S.favs = S.favs.filter((x) => bandOf(x) || (S.openF || []).includes(x));
 R.joined[active()] = Date.now();
 applyLang();
+if (TEK()) applyLayout();
 try { if (hasAndroid && S.abr) Android.keepScreen(true); } catch (e) {}
 MQ.sub(G_TOPIC + myId); MQ.sub(OPEN_TOPIC);
 adminRestore().then(() => render());

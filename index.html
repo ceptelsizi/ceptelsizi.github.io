@@ -329,7 +329,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.4.4';
+const VERSION = '1.4.5';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -1090,7 +1090,7 @@ document.addEventListener('pointerdown', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (S.keyBeep !== false && b.id !== 'ptt') beep(1900, 16);
   lpFired = false; clearTimeout(lpT);
-  if (b.dataset.f) lpT = setTimeout(() => { lpFired = true; tap(2); if (R.locked && b.dataset.f !== 'lock') { flash(t('f_locked')); return; } fnKey(b.dataset.f); }, 550);
+  if (b.dataset.f) lpT = setTimeout(() => { lpFired = true; tap(2); if (R.locked && b.dataset.f !== 'lock') { flash(t('f_locked')); return; } fnKey(b.dataset.f); }, b.dataset.f === 'lock' ? 1500 : 550);
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => document.addEventListener(ev, () => clearTimeout(lpT)));
 document.addEventListener('click', (e) => {

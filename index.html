@@ -309,10 +309,10 @@ body.tek #lcd.mapbig #mini{display:flex}
   </div>
 
   <div class="pad">
-   <button class="key" data-d="1" data-f="step"><b>1</b><small>STEP</small></button><button class="key" data-d="2" data-f="txp"><b>2</b><small>TXP</small></button><button class="key" data-d="3" data-f="save"><b>3</b><small>SAVE</small></button>
+   <button class="key" data-d="1" data-f="step"><b>1</b><small>STEP</small></button><button class="key" data-d="2" data-f="txp"><b>2</b><small>TXP</small></button><button class="key" data-d="3" data-f="save"><b>3</b><small>BAT</small></button>
    <button class="key" data-d="4" data-f="vox"><b>4</b><small>VOX</small></button><button class="key" data-d="5" data-f="wn"><b>5</b><small>W/N</small></button><button class="key" data-d="6" data-f="abr"><b>6</b><small>ABR</small></button>
    <button class="key" data-d="7" data-f="tdr"><b>7</b><small>TDR</small></button><button class="key" data-d="8" data-f="beep"><b>8</b><small>BEEP</small></button><button class="key" data-d="9" data-f="tot"><b>9</b><small>TOT</small></button>
-   <button class="key o" data-a="scan"><b>✱</b><small>SCAN</small></button><button class="key" data-d="0" data-f="sql"><b>0</b><small>SQL</small></button><button class="key o" data-a="fav" data-f="lock"><b>#</b><small><svg width="20" height="10" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="15" cy="5" r="3.2"/><path d="M11.8 5H2M5 5v3M8 5v2"/></svg></small></button>
+   <button class="key o" data-a="scan"><b>✱</b><small>SCAN</small></button><button class="key" data-d="0" data-f="sql"><b>0</b><small>SQL</small></button><button class="key o" data-a="fav"><b>#</b><small>SAVE</small></button>
   </div>
  </div>
 </div>
@@ -329,7 +329,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.4.5';
+const VERSION = '1.4.6';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25

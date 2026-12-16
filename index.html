@@ -329,7 +329,7 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.4.3';
+const VERSION = '1.4.4';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -578,6 +578,7 @@ function syncSubs() {
   const want = {};
   if (!R.entry && R.kickedFrom !== active()) { const t = topicOf(active()); want[t] = 1; want[t + '/p/' + myId] = 1; }
   if (S.dw && other() !== active()) want[topicOf(other())] = 1;
+  if (S.favntf !== false) (S.favs || []).forEach((x) => { want[topicOf(x) + '/j'] = 1; });
   for (const t in subscribed) if (!want[t]) { MQ.unsub(t); delete subscribed[t]; }
   for (const t in want) if (!subscribed[t]) { MQ.sub(t); subscribed[t] = 1; }
 }
@@ -597,6 +598,18 @@ function heartbeat() {
   if (R.entry || R.kickedFrom === active()) return;
   const f = active();
   MQ.pub(topicOf(f), { t: 'h', id: myId, n: S.name, j: R.joined[f] || (R.joined[f] = Date.now()), la: R.lat, lo: R.lon, tx: R.tx ? 1 : 0, sos: R.sos ? 1 : 0 });
+  // kanalı kaydedenlere 'biri girdi' haberi (kanal başına bir kez)
+  if (R.conn && R.jSent !== f) { R.jSent = f; MQ.pub(topicOf(f) + '/j', { t: 'j', id: myId, n: S.name }); }
+}
+const jSeen = {};
+function favJoin(topic, m) {
+  if (S.favntf === false || m.t !== 'j') return;
+  const f = (S.favs || []).find((x) => topicOf(x) + '/j' === topic); if (!f) return;
+  if (f === active() || (S.dw && f === other())) return;
+  const k = m.id + f; if (jSeen[k] && Date.now() - jSeen[k] < 600000) return; jSeen[k] = Date.now();
+  const title = t('fj_title', String(m.n || 'Telsiz').slice(0, 24), roomOf(f)), body = t('fj_body', fmt(f));
+  try { if (window.Android && Android.notify) Android.notify(title, body); else if (window.Notification && Notification.permission === 'granted') new Notification(title, { body, icon: 'icon-512.png' }); } catch (e) {}
+  beep(880, 60); vib(40); flash(title);
 }
 function membersOf(f) {
   const t = topicOf(f), m = R.members[t] || {}, list = [];
@@ -610,6 +623,7 @@ function adminId(f) {
 }
 function onMsg(topic, m) {
   if (!m || m.id === myId) return;
+  if (topic.endsWith('/j')) { favJoin(topic, m); return; }
   const base = topic.replace(/\/p\/.*$/, '');
   const fA = active(), fB = other();
   const f = base === topicOf(fA) ? fA : base === topicOf(fB) ? fB : null;
@@ -903,6 +917,7 @@ function paneAyar(f) {
     row('s_vox', t('a_vox'), onOff(S.vox), S.vox) +
     row('s_nr', t('a_nr'), onOff(S.nr), S.nr) +
     row('s_bg', t('a_bg'), onOff(S.bg), S.bg) +
+    row('s_favntf', t('s_favntf'), S.favntf !== false ? t('on') : t('off'), S.favntf !== false) +
     row('s_loc', t('a_loc'), (S.loc || 'on') === 'on' ? t('on') : S.loc === 'eco' ? t('v_eco') : t('off'), (S.loc || 'on') !== 'off') +
     row('s_dw', t('a_dw'), onOff(S.dw), S.dw) +
     row('s_bt', t('a_bt'), onOff(S.bt), S.bt) +
@@ -1002,7 +1017,7 @@ function act(a, v) {
     case 'slot': if (v === S.slot) break;
     case 'swap': R.entry = ''; R.privateTo = null; S.slot = S.slot === 'A' ? 'B' : 'A'; R.joined[active()] = R.joined[active()] || Date.now(); mapFitted = false; save(); syncSubs(); heartbeat(); break;
     case 'scan': R.scan = !R.scan; R.entry = ''; if (S.favs.length < 2 && R.scan) { R.scan = false; flash(t('f_scan2')); } break;
-    case 'fav': { const has = S.favs.includes(f); S.favs = has ? S.favs.filter((x) => x !== f) : S.favs.concat([f]); save(); flash(has ? t('f_unsaved') : t('f_saved')); goTab('kayit'); return; }
+    case 'fav': { const has = S.favs.includes(f); S.favs = has ? S.favs.filter((x) => x !== f) : S.favs.concat([f]); save(); syncSubs(); flash(has ? t('f_unsaved') : t('f_saved')); goTab('kayit'); return; }
     case 'go': join(v); break;
     case 'replay': replay(+v); break;
     case 'priv': { const p = membersOf(f).find((x) => x.id === v); if (R.privateTo === v) { R.privateTo = null; flash(t('f_privOff')); } else if (p) { R.privateTo = v; R.privateName = p.n; flash(t('f_privOn', p.n.toUpperCase())); } break; }
@@ -1049,6 +1064,7 @@ function act(a, v) {
     }
     case 's_off': flash(t('f_offSoon')); break;
     case 'admin': openAdmin(); return;
+    case 's_favntf': S.favntf = S.favntf === false; save(); syncSubs(); if (S.favntf && !hasAndroid && window.Notification && Notification.permission === 'default') Notification.requestPermission(); render(); return;
     case 'setloc': case 's_loc': { const o = ['on', 'eco', 'off'], nx = a === 'setloc' ? v : o[(o.indexOf(S.loc || 'on') + 1) % 3]; if (a === 'setloc' && nx === (S.loc || 'on')) break; S.loc = nx; save(); if (nx === 'off') { stopLocate(); R.lat = R.lon = null; heartbeat(); } else locate(); mapFitted = false; flash(t('a_loc') + ': ' + (nx === 'on' ? t('on') : nx === 'eco' ? t('v_eco') : t('off'))); break; }
     case 's_upd': checkUpdate(true); return;
     case 'sh_all': shareText(t('sh_text', SITE + 'indir/CepTelsizi.apk', SITE)); return;

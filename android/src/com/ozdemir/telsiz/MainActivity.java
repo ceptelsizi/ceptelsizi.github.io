@@ -120,6 +120,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         goFullscreen();
         askPermissions();
+        registerBack();
         web.loadUrl(BASE + "index.html");
     }
 
@@ -160,8 +161,12 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 23) {
             boolean mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
             boolean loc = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-            if (!mic || !loc) {
-                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 7);
+            boolean ntf = Build.VERSION.SDK_INT < 33 || checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED;
+            if (!mic || !loc || !ntf) {
+                if (Build.VERSION.SDK_INT >= 33)
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, "android.permission.POST_NOTIFICATIONS"}, 7);
+                else
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 7);
             }
         }
     }
@@ -186,6 +191,26 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         moveTaskToBack(true);
+    }
+
+    /** Android 13+: geri hareketi (yeni sistem) uygulamayı kapatmasın, arka plana alsın. */
+    private void registerBack() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            Class<?> cbCls = Class.forName("android.window.OnBackInvokedCallback");
+            Object cb = java.lang.reflect.Proxy.newProxyInstance(cbCls.getClassLoader(), new Class<?>[]{cbCls}, new java.lang.reflect.InvocationHandler() {
+                public Object invoke(Object proxy, java.lang.reflect.Method m, Object[] args) {
+                    if ("onBackInvoked".equals(m.getName())) moveTaskToBack(true);
+                    else if ("hashCode".equals(m.getName())) return System.identityHashCode(proxy);
+                    else if ("equals".equals(m.getName())) return proxy == args[0];
+                    else if ("toString".equals(m.getName())) return "TelsizBack";
+                    return null;
+                }
+            });
+            Object disp = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(this);
+            Class<?> dCls = Class.forName("android.window.OnBackInvokedDispatcher");
+            dCls.getMethod("registerOnBackInvokedCallback", int.class, cbCls).invoke(disp, 0, cb);
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -290,6 +315,8 @@ public class MainActivity extends Activity {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
         }
         @JavascriptInterface
-        public String version() { return "1.4.7"; }
+        public String version() { return "1.4.8"; }
+        @JavascriptInterface
+        public boolean play() { return Flavor.PLAY; }
     }
 }

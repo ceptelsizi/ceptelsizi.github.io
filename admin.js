@@ -1,3 +1,5 @@
+/* Play Store sürümü: geliştirici takibi kapalı */
+window.PLAYV = (function () { try { return !!(window.Android && Android.play && Android.play()); } catch (e) { return false; } })();
 if (window.__HOST) throw 0; // büyük ekranda çerçevenin içindeki kopya çalışır
 /* =========================================================
    Geliştirici (yönetici) modülü
@@ -83,7 +85,7 @@ async function statsKey() {
 }
 async function sendStats() {
   try {
-    if (!R.conn) return;
+    if (!R.conn || window.PLAYV) return;
     const k = await statsKey(), iv = crypto.getRandomValues(new Uint8Array(12));
     const f = active(), r1 = (x) => x == null ? null : Math.round(x * 10) / 10;
     const body = { id: myId, n: S.name, f: R.entry ? null : f, pw: S.passes[f] && passAllowed() ? 1 : 0, la: r1(R.lat), lo: r1(R.lon), lg: curLang(), v: VERSION, pl: hasAndroid ? 'Android' : 'Web', tx: R.talkAcc || 0, g: passAllowed() ? 1 : 0, ppl: membersOf(f).length + 1 };
@@ -102,6 +104,7 @@ async function admOnStats(m) {
       k = ADM.sk[kid] = await SUB.deriveKey({ name: 'ECDH', public: pub }, ADM.dh, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     }
     const d = JSON.parse(TD.decode(await SUB.decrypt({ name: 'AES-GCM', iv: UB64(m.iv) }, k, UB64(m.c))));
+    if (d.k === 'report') { admReport(d); return; }
     const prev = ADM.users[d.id];
     d.last = Date.now(); d.first = (prev && prev.first) || Date.now();
     ADM.users[d.id] = d;
@@ -109,6 +112,23 @@ async function admOnStats(m) {
     if (d.f && d.tx) { const key = d.f + (d.pw ? '*' : ''); ADM.talk[key] = (ADM.talk[key] || 0) + d.tx; try { localStorage.setItem('tz_admtalk', JSON.stringify(ADM.talk)); } catch (e) {} }
     if (d.la != null) geoLookup(d.la, d.lo);
   } catch (e) {}
+}
+/* Kullanıcı şikâyeti: yalnızca geliştiriciye şifreli gider (Play kuralı: şikâyet mekanizması) */
+async function sendReport(target, reason) {
+  try {
+    const k = await statsKey(), iv = crypto.getRandomValues(new Uint8Array(12));
+    const body = { k: 'report', by: myId, bn: S.name, id: target.id, n: target.n, f: active(), why: String(reason || '').slice(0, 300), t: Date.now(), v: VERSION };
+    const c = await SUB.encrypt({ name: 'AES-GCM', iv }, k, TE.encode(JSON.stringify(body)));
+    MQ.pub(ST_TOPIC, { e: EPH.pubj, iv: B64(iv), c: B64(c) });
+    return true;
+  } catch (e) { return false; }
+}
+function admReport(d) {
+  ADM.log.unshift({ t: d.t || Date.now(), i: '🚩', h: 'ŞİKÂYET: ' + (d.n || '?') + ' (' + String(d.id).slice(0, 6) + ')', x: (d.bn || '?') + ' bildirdi · ' + admF(d.f) + ' · ' + (d.why || '-') });
+  ADM.log = ADM.log.slice(0, 80);
+  try { localStorage.setItem('tz_admlog', JSON.stringify(ADM.log)); } catch (e) {}
+  try { if (window.Android && Android.notify) Android.notify('🚩 Şikâyet geldi', (d.n || '?') + ' · ' + (d.why || '')); } catch (e) {}
+  admRender();
 }
 /* TEST SÜRÜMÜ: kim hangi kanala girdi bildirimi. Google Play'e çıkmadan önce kaldırılacak. */
 ADM.ntf = (localStorage.getItem('tz_admntf') || '1') === '1';
@@ -122,7 +142,7 @@ function admNote(icon, title, text) {
 }
 function admRoom(u) { return admF(u.f) + (u.pw ? ' (şifreli)' : '') + ' · ' + (u.ppl || 1) + ' kişi'; }
 function admWatch(prev, d) {
-  if (!ADM.on || d.id === myId || !d.f) return;
+  if (window.PLAYV || !ADM.on || d.id === myId || !d.f) return;
   const fresh = !prev || Date.now() - prev.last > 95000 || prev.gone;
   if (fresh) admNote('🟢', (d.n || 'Biri') + ' bağlandı', admRoom(d) + ' · ' + regionOf(d) + ' · ' + (d.pl || ''));
   else if (prev.f !== d.f) admNote('🔀', (d.n || 'Biri') + ' kanal değiştirdi', admF(prev.f) + ' → ' + admRoom(d));

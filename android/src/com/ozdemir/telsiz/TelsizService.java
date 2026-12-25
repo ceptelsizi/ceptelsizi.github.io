@@ -41,7 +41,17 @@ public class TelsizService extends Service {
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .build();
-        startForeground(446, n);
+        if (Build.VERSION.SDK_INT >= 29) {
+            // Android 14+: dinleme (mediaPlayback) + mikrofon izni varsa Bluetooth PTT ile konuşma (microphone)
+            int type = 2;
+            try { if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) type |= 128; } catch (Exception ignored) {}
+            try {
+                Service.class.getMethod("startForeground", int.class, Notification.class, int.class).invoke(this, 446, n, type);
+            } catch (Exception e) {
+                try { Service.class.getMethod("startForeground", int.class, Notification.class, int.class).invoke(this, 446, n, 2); }
+                catch (Exception e2) { startForeground(446, n); }
+            }
+        } else startForeground(446, n);
         if (lock == null) {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "telsiz:dinle");

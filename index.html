@@ -331,7 +331,9 @@ if (window.__HOST) throw 0; // büyük ekranda uygulama çerçevenin içinde ça
    Her frekans = ayrı oda. Ses 8 kHz µ-law olarak MQTT (WSS)
    üzerinden o frekansın konusuna (topic) gönderilir.
    ========================================================= */
-const VERSION = '1.4.8';
+const VERSION = '1.4.9';
+const PLAY = !!window.PLAYV;
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.ozdemir.ceptelsizi';
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const ROOMS = { '446006': 'r1', '446050': 'r2', '145500': 'r3', '433500': 'r4', '446100': 'r5' };
 const N = (f) => !f ? f : (String(f).length === 6 ? f + '00' : String(f)); // 8 hane: 446.006 + 25
@@ -1241,8 +1243,6 @@ setInterval(() => {
 }, 10000);
 /* ---------- otomatik güncelleme (GitHub Releases) ---------- */
 const SITE = 'https://ceptelsizi.github.io/';
-const PLAY = !!window.PLAYV;
-const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.ozdemir.ceptelsizi';
 const verNum = (v) => String(v).replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 function newer(a, b) { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 /* paylaş: Android'de paylaşım menüsü (WhatsApp vb.), web'de paylaş ya da kopyala */
